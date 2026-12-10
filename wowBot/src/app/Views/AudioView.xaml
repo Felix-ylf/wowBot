@@ -1,0 +1,188 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="WowBot.Views.AudioView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:ui="clr-namespace:WowBot.Presentation" prism:ViewModelLocator.AutoWireViewModel="True">
+  <DockPanel LastChildFill="True">
+    <TextBlock DockPanel.Dock="Bottom" Text="{ui:Loc 'F10 保存最近 2 秒音频'}" Style="{StaticResource FineText}" Margin="0,12,0,0" />
+    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,1,0,0" Padding="0,17,0,0" Margin="0,17,0,0">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="BackButton" Command="{Binding BackCommand}" Style="{StaticResource PrimaryButton}" Margin="14,0,0,0">
+          <StackPanel Orientation="Horizontal">
+            <md:PackIcon Kind="ArrowRight" Style="{StaticResource ButtonIcon}" />
+            <TextBlock Text="{ui:Loc '返回运行控制'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+          </StackPanel>
+        </Button>
+        <TextBlock Text="{Binding Session.AudioFooterText}" Style="{StaticResource CaptionText}" />
+      </DockPanel>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1.53*" />
+          <ColumnDefinition Width="20" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <Border Style="{StaticResource Panel}" Padding="22,16">
+            <StackPanel>
+              <Grid Margin="0,0,0,12">
+                <StackPanel Orientation="Horizontal">
+                  <md:PackIcon Kind="Waveform" Style="{StaticResource HeaderIcon}" />
+                  <TextBlock Text="{ui:Loc '声音采集'}" Style="{StaticResource SectionTitle}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Session.ListeningText}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+              </Grid>
+              <TextBlock Text="{ui:Loc '监听系统播放声音。在游戏中听到咬钩水花声时按 F10，'}" Style="{StaticResource CaptionText}" />
+              <TextBlock Text="{ui:Loc '保存按键前最近 2 秒的声音作为识别样本。'}" Style="{StaticResource CaptionText}" Margin="0,0,0,10" />
+              <WrapPanel Margin="0,0,-8,-8">
+                <Button x:Name="StartAudioButton" Command="{Binding StartListeningCommand}" Margin="0,0,8,8">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                      <Setter Property="Visibility" Value="Visible" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.IsAudioRunning}" Value="True">
+                          <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="Play" Style="{StaticResource ButtonIcon}" />
+                    <TextBlock Text="{ui:Loc '开始监听'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="StopAudioButton" Command="{Binding StopListeningCommand}" Margin="0,0,8,8" Visibility="{Binding Session.IsAudioRunning, Converter={StaticResource BoolVisibility}}">
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="Stop" Style="{StaticResource ButtonIcon}" />
+                    <TextBlock Text="{ui:Loc '停止监听'}" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="RecordSampleButton" Command="{Binding RecordSampleCommand}" Margin="0,0,8,8">
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="RecordCircleOutline" Style="{StaticResource ButtonIcon}" />
+                    <TextBlock Text="{ui:Loc '录制样本  F10'}" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+              <TextBlock Text="{ui:Loc '任务运行中，音频由钓鱼工具管理'}" Style="{StaticResource FineText}" Foreground="{DynamicResource WarningBrush}" Margin="0,8,0,0" Visibility="{Binding Session.IsRunning, Converter={StaticResource BoolVisibility}}" />
+            </StackPanel>
+          </Border>
+          <Grid Margin="0,14,0,14">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="14" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Panel}" Padding="19,15">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <md:PackIcon Kind="VolumeHigh" Style="{StaticResource HeaderIcon}" Width="15" Height="15" />
+                  <TextBlock Text="{ui:Loc '系统音量'}" Style="{StaticResource CaptionText}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,9">
+                  <TextBlock x:Name="LevelText" Text="{Binding Session.LevelValue}" FontSize="26" />
+                  <TextBlock Text="dBFS" Style="{StaticResource FineText}" Margin="6,8,0,0" />
+                </StackPanel>
+                <ProgressBar x:Name="LevelBar" Value="{Binding Session.LevelPercent, Mode=OneWay}" Maximum="100" Height="5" Foreground="{DynamicResource SuccessBrush}" Background="{DynamicResource PanelBorderBrush}" />
+                <TextBlock Text="{ui:Loc '随系统播放声音实时更新'}" Style="{StaticResource FineText}" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="19,15">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <md:PackIcon Kind="Waveform" Style="{StaticResource HeaderIcon}" Width="15" Height="15" />
+                  <TextBlock Text="{ui:Loc '样本匹配度'}" Style="{StaticResource CaptionText}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,9">
+                  <TextBlock x:Name="MatchText" Text="{Binding Session.MatchValue}" FontSize="26">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Session.IsMatch}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                  <TextBlock Text="/ 1.00" Style="{StaticResource FineText}" Margin="6,8,0,0" />
+                </StackPanel>
+                <ProgressBar x:Name="MatchBar" Value="{Binding Session.MatchPercent, Mode=OneWay}" Maximum="100" Height="5" Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource PanelBorderBrush}" />
+                <TextBlock Text="{Binding Session.ThresholdText}" Style="{StaticResource FineText}" Margin="0,10,0,0" />
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Border Style="{StaticResource Panel}" Padding="22,17">
+            <StackPanel>
+              <Grid Margin="0,0,0,14">
+                <TextBlock Text="{ui:Loc '咬钩声音样本'}" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="{ui:Loc '保存在本地'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+              </Grid>
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Session.SampleStatusText}" FontSize="10" Margin="12,0,0,0">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.HasSample}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <Border Width="36" Height="36" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="9" Margin="0,0,12,0">
+                  <md:PackIcon Kind="Waveform" Width="19" Height="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel>
+                  <TextBlock Text="{Binding Session.SampleName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock x:Name="SampleText" Text="{Binding Session.SampleDetails}" Style="{StaticResource FineText}" Margin="0,3,0,0" />
+                </StackPanel>
+              </DockPanel>
+              <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,10,0,0">
+                <TextBlock Text="{Binding Session.SampleHint}" Style="{StaticResource FineText}" />
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="22">
+          <DockPanel LastChildFill="True">
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource InsetBrush}" CornerRadius="8" Padding="12" Margin="0,8,0,0">
+              <StackPanel>
+                <TextBlock Text="{ui:Loc '让样本更干净一点'}" Foreground="{DynamicResource WarningBrush}" FontSize="10" Margin="0,0,0,4" />
+                <TextBlock Text="{ui:Loc '录制时关闭背景音乐，尽量避开语音与技能音效。音量条不动时，检查游戏是否使用系统默认播放设备。'}" Style="{StaticResource FineText}" Foreground="{DynamicResource SubTextBrush}" />
+              </StackPanel>
+            </Border>
+            <StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <md:PackIcon Kind="HelpCircleOutline" Style="{StaticResource HeaderIcon}" />
+                <TextBlock Text="{ui:Loc '三步完成声音校准'}" Style="{StaticResource SectionTitle}" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Text="{ui:Loc '首次配置一次，之后可直接使用。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,23" />
+              <DockPanel Margin="0,0,0,20">
+                <TextBlock Text="01" Style="{StaticResource GuideNumber}" />
+                <StackPanel>
+                  <TextBlock Text="{ui:Loc '开始监听'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{ui:Loc '让游戏输出声音，确认左侧的系统音量条有变化。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                </StackPanel>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,20">
+                <TextBlock Text="02" Style="{StaticResource GuideNumber}" />
+                <StackPanel>
+                  <TextBlock Text="{ui:Loc '钓一次，听到水花按 F10'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{ui:Loc '在游戏中正常钓一次，在咬钩水花响起的那一刻按 F10。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                </StackPanel>
+              </DockPanel>
+              <DockPanel>
+                <TextBlock Text="03" Style="{StaticResource GuideNumber}" />
+                <StackPanel>
+                  <TextBlock Text="{ui:Loc '确认按键，返回运行控制'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{ui:Loc '抛竿键与互动键需和游戏内一致。设置完成后按 F8 开始。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                </StackPanel>
+              </DockPanel>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

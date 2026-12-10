@@ -1,0 +1,139 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="WowBot.Views.ToolboxView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:ui="clr-namespace:WowBot.Presentation" prism:ViewModelLocator.AutoWireViewModel="True">
+  <DockPanel LastChildFill="True">
+    <Grid DockPanel.Dock="Bottom" Margin="0,24,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{ui:Loc '为你的艾泽拉斯之旅，准备一些顺手的工具。'}" Style="{StaticResource FineText}" />
+      <TextBlock Grid.Column="1" Text="{ui:Loc 'F8 开始 · F9 停止 · F10 录制样本'}" Style="{StaticResource FineText}" Margin="16,0,0,0" />
+    </Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <TextBlock Text="T O O L B O X  /  W O W B O T" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="9" Margin="0,4,0,12" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="{ui:Loc '把常用工具，放在一个地方。'}" FontSize="29" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{ui:Loc '选择一个工具，进入专属工作区。让重复的操作，变得简单一点。'}" Style="{StaticResource CaptionText}" Margin="0,10,0,0" />
+          </StackPanel>
+          <Border Grid.Column="1" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1,0,0,0" Padding="27,0,4,0" Margin="25,12,0,0">
+            <StackPanel>
+              <TextBlock Text="01" FontSize="30" />
+              <TextBlock Text="{ui:Loc '项可用工具'}" Style="{StaticResource FineText}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Grid Margin="0,32,0,15">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{ui:Loc '全部工具'}" FontSize="15" FontWeight="SemiBold" />
+            <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="7,1" Margin="11,0,0,0">
+              <TextBlock Text="1" Style="{StaticResource FineText}" />
+            </Border>
+          </StackPanel>
+          <Border HorizontalAlignment="Right" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="7" Padding="12,5">
+            <TextBlock Text="{ui:Loc '全部'}" Foreground="{DynamicResource AccentBrush}" FontSize="11" />
+          </Border>
+        </Grid>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.7*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Panel}" Padding="0" CornerRadius="16" ClipToBounds="True">
+            <StackPanel>
+              <Border Background="{DynamicResource ToolHeaderBrush}" Padding="25,24" CornerRadius="16,16,0,0" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <Border Width="57" Height="57" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="15" Margin="0,0,18,0">
+                    <md:PackIcon Kind="Fish" Width="33" Height="33" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="AUTOMATION / FISHING" Foreground="{DynamicResource AccentBrush}" FontSize="9" Margin="0,0,0,6" />
+                    <TextBlock Text="{ui:Loc '无人值守钓鱼'}" FontSize="21" FontWeight="SemiBold" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,3,0,0">
+                    <Ellipse Fill="{DynamicResource SuccessBrush}" Width="5" Height="5" Margin="0,0,6,0" />
+                    <TextBlock Text="{ui:Loc '可使用'}" Foreground="{DynamicResource SuccessBrush}" FontSize="10" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <StackPanel Margin="25,21,25,23">
+                <TextBlock Text="{ui:Loc '听声识别咬钩，自动收杆，循环下一竿。'}" FontSize="13" TextWrapping="Wrap" />
+                <TextBlock Text="{ui:Loc '配置游戏按键与声音样本后，即可开始自动钓鱼。'}" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                <WrapPanel Margin="0,22,0,0">
+                  <Border Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="5" Padding="7,4" Margin="0,0,8,6">
+                    <StackPanel Orientation="Horizontal">
+                      <md:PackIcon Kind="Waveform" Width="12" Height="12" Margin="0,0,5,0" Foreground="{DynamicResource SubTextBrush}" />
+                      <TextBlock Text="{ui:Loc '声音识别'}" FontSize="9" Foreground="{DynamicResource SubTextBrush}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="5" Padding="7,4" Margin="0,0,8,6">
+                    <StackPanel Orientation="Horizontal">
+                      <md:PackIcon Kind="KeyboardOutline" Width="12" Height="12" Margin="0,0,5,0" Foreground="{DynamicResource SubTextBrush}" />
+                      <TextBlock Text="{ui:Loc '全局热键'}" FontSize="9" Foreground="{DynamicResource SubTextBrush}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="5" Padding="7,4" Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal">
+                      <md:PackIcon Kind="TimerOutline" Width="12" Height="12" Margin="0,0,5,0" Foreground="{DynamicResource SubTextBrush}" />
+                      <TextBlock Text="{ui:Loc '自动循环'}" FontSize="9" Foreground="{DynamicResource SubTextBrush}" />
+                    </StackPanel>
+                  </Border>
+                </WrapPanel>
+                <DockPanel Margin="0,20,0,0">
+                  <Button x:Name="OpenToolButton" DockPanel.Dock="Right" Command="{Binding OpenFishingCommand}" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                      <md:PackIcon Kind="ArrowRight" Style="{StaticResource ButtonIcon}" />
+                      <TextBlock Text="{ui:Loc '进入工具'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </StackPanel>
+                  </Button>
+                  <TextBlock Text="{ui:Loc '抛竿 → 等待咬钩 → 互动收杆'}" Style="{StaticResource FineText}" />
+                </DockPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Style="{StaticResource Panel}" Background="{DynamicResource InsetBrush}" Padding="30" CornerRadius="16">
+            <StackPanel VerticalAlignment="Center">
+              <Border Width="44" Height="44" HorizontalAlignment="Left" Background="{DynamicResource PanelBrush}" CornerRadius="12" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" Margin="0,0,0,22">
+                <md:PackIcon Kind="Plus" Width="20" Height="20" Foreground="{DynamicResource FaintBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="{ui:Loc '更多可能，留待探索'}" FontSize="17" TextWrapping="Wrap" />
+              <TextBlock Text="{ui:Loc '新的功能将作为独立工具加入这里。'}" Style="{StaticResource CaptionText}" Margin="0,9,0,3" />
+              <TextBlock Text="{ui:Loc '同一个入口，各自专注的工作区。'}" Style="{StaticResource CaptionText}" />
+              <Border Background="{DynamicResource PanelBrush}" HorizontalAlignment="Left" Padding="8,3" CornerRadius="5" Margin="0,28,0,0">
+                <TextBlock Text="{ui:Loc '后续规划'}" Style="{StaticResource FineText}" />
+              </Border>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Style="{StaticResource Panel}" Padding="22,18" Margin="0,23,0,0">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Command="{Binding CalibrateCommand}" Style="{StaticResource SecondaryButton}" Margin="15,0,0,0">
+              <StackPanel Orientation="Horizontal">
+                <md:PackIcon Kind="ArrowRight" Style="{StaticResource ButtonIcon}" />
+                <TextBlock Text="{ui:Loc '查看校准指南'}" Foreground="{DynamicResource SubTextBrush}" />
+              </StackPanel>
+            </Button>
+            <Border Width="35" Height="35" CornerRadius="10" Background="{DynamicResource AccentSurfaceBrush}" Margin="0,0,16,0">
+              <md:PackIcon Kind="Waveform" Width="19" Height="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{ui:Loc '第一次使用？从声音校准开始'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{ui:Loc '录制咬钩样本，确认游戏按键，让第一竿顺利开始。'}" Style="{StaticResource FineText}" Margin="0,4,0,0" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

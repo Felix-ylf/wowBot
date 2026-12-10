@@ -1,0 +1,302 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="WowBot.Views.RunView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:ui="clr-namespace:WowBot.Presentation" xmlns:models="clr-namespace:WowBot.Models" prism:ViewModelLocator.AutoWireViewModel="True">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <ScrollViewer x:Name="RunBodyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid MinHeight="440" Height="{Binding ViewportHeight, ElementName=RunBodyScroll}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="358" />
+          <ColumnDefinition Width="20" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Panel}" Padding="22">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <DockPanel LastChildFill="True">
+              <Border DockPanel.Dock="Bottom" Background="{DynamicResource ToolHeaderBrush}" CornerRadius="7" Padding="10" Margin="0,10,0,0">
+                <DockPanel>
+                  <md:PackIcon Kind="InformationOutline" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,3,7,0" />
+                  <TextBlock Text="{ui:Loc '请在游戏中启用互动收杆。程序只发送键盘按键，不需要移动鼠标。'}" Style="{StaticResource FineText}" Foreground="{DynamicResource SubTextBrush}" />
+                </DockPanel>
+              </Border>
+              <StackPanel>
+                <Grid Margin="0,0,0,14">
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="TuneVariant" Style="{StaticResource HeaderIcon}" />
+                    <TextBlock Text="{ui:Loc '钓鱼设置'}" Style="{StaticResource SectionTitle}" />
+                  </StackPanel>
+                  <TextBlock Text="{ui:Loc '本地配置'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                </Grid>
+                <StackPanel x:Name="ConfigurationFields" IsEnabled="{Binding Session.IsConfigurationEditable}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="12" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{ui:Loc '抛竿按键'}" Style="{StaticResource CaptionText}" Margin="0,0,0,6" />
+                      <TextBox x:Name="CastKeyInput" Text="{Binding Session.Settings.CastKey, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{ui:Loc '抛竿按键'}" />
+                      <TextBlock Text="{ui:Loc '与游戏技能栏一致'}" Style="{StaticResource FineText}" Margin="0,5,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                      <TextBlock Text="{ui:Loc '收杆互动键'}" Style="{StaticResource CaptionText}" Margin="0,0,0,6" />
+                      <TextBox x:Name="InteractKeyInput" Text="{Binding Session.Settings.InteractKey, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{ui:Loc '收杆互动键'}" />
+                      <TextBlock Text="{ui:Loc '与游戏互动绑定一致'}" Style="{StaticResource FineText}" Margin="0,5,0,0" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="0,12" />
+                  <Grid Margin="0,0,0,10">
+                    <TextBlock Text="{ui:Loc '声音匹配阈值'}" FontSize="11" />
+                    <Border Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="5" Padding="7,2" HorizontalAlignment="Right">
+                      <TextBlock Text="{Binding Session.Settings.AudioMatchThreshold, StringFormat={}{0:F2}}" Foreground="{DynamicResource AccentBrush}" FontSize="11" />
+                    </Border>
+                  </Grid>
+                  <Slider x:Name="ThresholdSlider" Minimum="0.3" Maximum="0.9" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding Session.Settings.AudioMatchThreshold}" AutomationProperties.Name="{ui:Loc '声音匹配阈值'}" />
+                  <Grid Margin="0,0,0,6">
+                    <TextBlock Text="{ui:Loc '更灵敏'}" Style="{StaticResource FineText}" />
+                    <TextBlock Text="{ui:Loc '更严格'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBlock Text="{ui:Loc '漏判时调低，误判时调高。初始化值为 0.50。'}" Style="{StaticResource FineText}" Margin="0,0,0,12" />
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="12" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{ui:Loc '咬钩超时 / 秒'}" Style="{StaticResource CaptionText}" Margin="0,0,0,6" />
+                      <TextBox x:Name="TimeoutInput" Text="{Binding Session.Settings.BiteTimeoutSeconds, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="{ui:Loc '咬钩超时 / 秒'}" />
+                      <TextBlock Text="{ui:Loc '超时后自动重新抛竿'}" Style="{StaticResource FineText}" Margin="0,5,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                      <TextBlock Text="{ui:Loc '最多钓取 / 条'}" Style="{StaticResource CaptionText}" Margin="0,0,0,6" />
+                      <TextBox x:Name="MaxFishInput" Text="{Binding Session.Settings.MaxFish, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="{ui:Loc '最多钓取 / 条'}" />
+                      <TextBlock Text="{ui:Loc '0 表示持续运行'}" Style="{StaticResource FineText}" Margin="0,5,0,0" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </DockPanel>
+          </ScrollViewer>
+        </Border>
+        <Grid Grid.Column="2">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="15" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Border Style="{StaticResource Panel}" Padding="20,16">
+            <StackPanel>
+              <Grid Margin="0,0,0,8">
+                <TextBlock Text="{ui:Loc '启动准备'}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Session.ReadyText}" FontSize="10" HorizontalAlignment="Right">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.IsReady}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </Grid>
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <md:PackIcon>
+                  <md:PackIcon.Style>
+                    <Style TargetType="md:PackIcon" BasedOn="{StaticResource ReadyIcon}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.WindowFound}" Value="True">
+                          <Setter Property="Kind" Value="CheckCircleOutline" />
+                          <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </md:PackIcon.Style>
+                </md:PackIcon>
+                <TextBlock Grid.Column="1" Text="{ui:Loc '游戏窗口'}" Style="{StaticResource CaptionText}" />
+                <TextBlock Grid.Column="2" Text="{Binding Session.WindowText}" Style="{StaticResource FineText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" Margin="16,0,0,0" ToolTip="{Binding Session.WindowText}" />
+              </Grid>
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <md:PackIcon>
+                  <md:PackIcon.Style>
+                    <Style TargetType="md:PackIcon" BasedOn="{StaticResource ReadyIcon}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.HasSample}" Value="True">
+                          <Setter Property="Kind" Value="CheckCircleOutline" />
+                          <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </md:PackIcon.Style>
+                </md:PackIcon>
+                <TextBlock Grid.Column="1" Text="{ui:Loc '咬钩声音样本'}" Style="{StaticResource CaptionText}" />
+                <Button Grid.Column="2" Command="{Binding CalibrateCommand}" Style="{StaticResource SecondaryButton}" Height="24" Padding="0" HorizontalAlignment="Right" Margin="8,0,0,0" Foreground="{DynamicResource AccentBrush}" FontSize="10" Content="{Binding Session.SampleActionText}" />
+              </Grid>
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <md:PackIcon>
+                  <md:PackIcon.Style>
+                    <Style TargetType="md:PackIcon" BasedOn="{StaticResource ReadyIcon}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.AreKeysValid}" Value="True">
+                          <Setter Property="Kind" Value="CheckCircleOutline" />
+                          <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </md:PackIcon.Style>
+                </md:PackIcon>
+                <TextBlock Grid.Column="1" Text="{ui:Loc '按键配置'}" Style="{StaticResource CaptionText}" />
+                <TextBlock Grid.Column="2" Text="{Binding Session.KeySummary}" Style="{StaticResource FineText}" HorizontalAlignment="Right" Margin="16,0,0,0" />
+              </Grid>
+            </StackPanel>
+          </Border>
+          <Border Grid.Row="2" Style="{StaticResource Panel}" Padding="20,18">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Grid Margin="0,0,0,14">
+                <StackPanel Orientation="Horizontal">
+                  <md:PackIcon Kind="ConsoleLine" Style="{StaticResource HeaderIcon}" />
+                  <TextBlock Text="{ui:Loc '运行监控'}" Style="{StaticResource SectionTitle}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Session.StateText}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+              </Grid>
+              <Border Grid.Row="1" Background="{DynamicResource InsetBrush}" CornerRadius="9" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" Padding="12,15">
+                <StackPanel>
+                  <Border Width="35" Height="35" CornerRadius="18" Background="{DynamicResource AccentSurfaceBrush}" HorizontalAlignment="Center" Margin="0,0,0,9">
+                    <md:PackIcon Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <md:PackIcon.Style>
+                        <Style TargetType="md:PackIcon">
+                          <Setter Property="Kind" Value="Play" />
+                          <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding Session.IsRunning}" Value="True">
+                              <Setter Property="Kind" Value="Waveform" />
+                              <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </md:PackIcon.Style>
+                    </md:PackIcon>
+                  </Border>
+                  <TextBlock x:Name="MonitorTitle" Text="{Binding Session.MonitorTitle}" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Session.State}" Value="{x:Static models:BotState.WaitingBite}">
+                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                          </DataTrigger>
+                          <DataTrigger Binding="{Binding Session.State}" Value="{x:Static models:BotState.Error}">
+                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                  <TextBlock Text="{Binding Session.MonitorHint}" Style="{StaticResource CaptionText}" TextAlignment="Center" Margin="0,5,0,0" />
+                  <TextBlock Text="{ui:Loc '抛竿 → 听声识别 → 互动收杆 → 下一竿'}" Style="{StaticResource FineText}" TextAlignment="Center" Margin="0,12,0,0" />
+                </StackPanel>
+              </Border>
+              <Grid Grid.Row="2" Margin="0,14,0,8">
+                <TextBlock Text="{ui:Loc '运行记录'}" Style="{StaticResource CaptionText}" />
+                <TextBlock Text="● LIVE LOG" Style="{StaticResource FineText}" HorizontalAlignment="Right" FontSize="8" />
+              </Grid>
+              <Border Grid.Row="3" Background="{DynamicResource InsetBrush}" CornerRadius="7" Padding="12,8" MinHeight="54">
+                <Grid>
+                  <TextBlock Text="{ui:Loc '配置已加载，等待开始运行'}" VerticalAlignment="Top">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource FineText}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Session.Logs.Count}" Value="0">
+                            <Setter Property="Visibility" Value="Visible" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                  <ListBox x:Name="LogList" RequestBringIntoView="OnLogBringIntoView" ItemsSource="{Binding Session.Logs}" Background="Transparent" BorderThickness="0" Padding="0" Foreground="{DynamicResource SubTextBrush}" FontSize="10" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ItemContainerStyle="{StaticResource LogItemStyle}">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" LineHeight="18" Foreground="{DynamicResource SubTextBrush}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+              </Border>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+    </ScrollViewer>
+    <Border Grid.Row="1" Style="{StaticResource Panel}" Padding="17,13" Margin="0,18,0,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}">
+            <StackPanel Orientation="Horizontal">
+              <md:PackIcon Kind="Play" Style="{StaticResource ButtonIcon}" />
+              <TextBlock Text="{ui:Loc '开始钓鱼  F8'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="StopButton" Style="{StaticResource StopButtonStyle}" Command="{Binding StopCommand}" Margin="9,0,0,0">
+            <StackPanel Orientation="Horizontal">
+              <md:PackIcon Kind="Stop" Style="{StaticResource ButtonIcon}" />
+              <TextBlock Text="{ui:Loc '停止  F9'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding InitializeParametersCommand}" Margin="8,0,0,0">
+            <StackPanel Orientation="Horizontal">
+              <md:PackIcon Kind="Restore" Style="{StaticResource ButtonIcon}" />
+              <TextBlock Text="{ui:Loc '初始化参数'}" Foreground="{DynamicResource SubTextBrush}" />
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding InitializeSampleCommand}" Margin="8,0,0,0">
+            <StackPanel Orientation="Horizontal">
+              <md:PackIcon Kind="Download" Style="{StaticResource ButtonIcon}" />
+              <TextBlock Text="{ui:Loc '初始化样本'}" Foreground="{DynamicResource SubTextBrush}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="16,0,0,0">
+          <TextBlock Text="{Binding Session.ActionHint}" Style="{StaticResource FineText}" TextAlignment="Right" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock Text="{ui:Loc '本次已收杆'}" Style="{StaticResource CaptionText}" />
+            <TextBlock x:Name="CaughtText" Text="{Binding Session.Caught}" FontSize="21" Foreground="{DynamicResource SuccessBrush}" Margin="6,0" />
+            <TextBlock Text="{ui:Loc '次'}" Style="{StaticResource FineText}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="2" Text="{ui:Loc 'F8 开始 · F9 停止 · F10 录制样本'}" Style="{StaticResource FineText}" Margin="0,10,0,0" />
+  </Grid>
+</UserControl>

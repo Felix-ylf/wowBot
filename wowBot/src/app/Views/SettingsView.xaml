@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="WowBot.Views.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="clr-namespace:WowBot.Presentation" Width="560" AutomationProperties.Name="{ui:Loc '设定'}">
+  <Border Style="{StaticResource Panel}" CornerRadius="20" Padding="28" Background="{DynamicResource PanelBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="690">
+      <StackPanel>
+        <Grid Margin="0,0,0,16">
+          <StackPanel Orientation="Horizontal">
+            <Border Width="43" Height="43" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+              <md:PackIcon Kind="CogOutline" Width="25" Height="25" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel>
+              <TextBlock Text="{ui:Loc '偏好设置'}" Style="{StaticResource FineText}" />
+              <TextBlock Text="{ui:Loc '设定'}" FontSize="23" FontWeight="SemiBold" />
+            </StackPanel>
+          </StackPanel>
+          <Button Style="{StaticResource SecondaryButton}" Width="32" Height="32" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding CloseSettingsCommand}" AutomationProperties.Name="{ui:Loc '关闭设定'}">
+            <md:PackIcon Kind="Close" Width="18" Height="18" />
+          </Button>
+        </Grid>
+        <TextBlock Text="{ui:Loc '适用于整个 wowBot，在所有工具中保持一致。'}" Style="{StaticResource CaptionText}" />
+        <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="0,22,0,22" />
+        <Grid>
+          <TextBlock Text="{ui:Loc '界面语言'}" FontWeight="SemiBold" />
+          <TextBlock Text="{ui:Loc '即时生效，无需重启。'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+        </Grid>
+        <TextBlock Text="{ui:Loc '选择你熟悉的语言。'}" Style="{StaticResource CaptionText}" Margin="0,6,0,14" />
+        <RadioButton x:Name="ChineseOption" Style="{StaticResource PreferenceOption}" GroupName="Language" Command="{Binding SetLanguageCommand}" CommandParameter="zh" IsChecked="{Binding Preferences.IsChinese, Mode=OneWay}" AutomationProperties.Name="中文" Margin="0,0,0,10">
+          <StackPanel Orientation="Horizontal">
+            <Border Width="38" Height="38" CornerRadius="9" Background="{DynamicResource AccentSurfaceBrush}" Margin="0,0,13,0">
+              <TextBlock Text="中" FontSize="20" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="中文" FontWeight="SemiBold" />
+              <TextBlock Text="{ui:Loc '简体中文'}" Style="{StaticResource FineText}" Margin="0,3,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </RadioButton>
+        <RadioButton x:Name="EnglishOption" Style="{StaticResource PreferenceOption}" GroupName="Language" Command="{Binding SetLanguageCommand}" CommandParameter="en" IsChecked="{Binding Preferences.IsEnglish, Mode=OneWay}" AutomationProperties.Name="English">
+          <StackPanel Orientation="Horizontal">
+            <Border Width="38" Height="38" CornerRadius="9" Background="{DynamicResource AccentSurfaceBrush}" Margin="0,0,13,0">
+              <TextBlock Text="En" FontSize="17" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="English" FontWeight="SemiBold" />
+              <TextBlock Text="{ui:Loc '英语'}" Style="{StaticResource FineText}" Margin="0,3,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </RadioButton>
+        <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="0,22" />
+        <Grid>
+          <TextBlock Text="{ui:Loc '颜色主题'}" FontWeight="SemiBold" />
+          <TextBlock Text="{ui:Loc '即时生效，无需重启。'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+        </Grid>
+        <TextBlock Text="{ui:Loc '选择明亮或暗色的界面。'}" Style="{StaticResource CaptionText}" Margin="0,6,0,14" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <RadioButton x:Name="LightOption" Style="{StaticResource PreferenceOption}" Height="110" GroupName="Theme" Command="{Binding SetThemeCommand}" CommandParameter="light" IsChecked="{Binding Preferences.IsLight, Mode=OneWay}" AutomationProperties.Name="{ui:Loc '明亮'}">
+            <StackPanel>
+              <Border Width="64" Height="36" Background="#F4F6FC" BorderBrush="#D6DDEC" BorderThickness="1" CornerRadius="5" HorizontalAlignment="Left" Padding="4">
+                <DockPanel>
+                  <Border DockPanel.Dock="Top" Height="4" Background="#D6DDEC" Margin="0,0,0,3" />
+                  <Border DockPanel.Dock="Left" Width="10" Background="White" Margin="0,0,3,0" />
+                  <Border Background="White" Padding="3">
+                    <Border Height="4" Width="20" Background="#6B62B4" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                  </Border>
+                </DockPanel>
+              </Border>
+              <TextBlock Text="{ui:Loc '明亮'}" Margin="0,7,0,2" FontWeight="SemiBold" />
+              <TextBlock Text="{ui:Loc '柔和浅色，适合日间使用'}" FontSize="9" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="DarkOption" Grid.Column="2" Style="{StaticResource PreferenceOption}" Height="110" GroupName="Theme" Command="{Binding SetThemeCommand}" CommandParameter="dark" IsChecked="{Binding Preferences.IsDark, Mode=OneWay}" AutomationProperties.Name="{ui:Loc '暗色'}">
+            <StackPanel>
+              <Border Width="64" Height="36" Background="#14161D" BorderBrush="#3C435B" BorderThickness="1" CornerRadius="5" HorizontalAlignment="Left" Padding="4">
+                <DockPanel>
+                  <Border DockPanel.Dock="Top" Height="4" Background="#272C38" Margin="0,0,0,3" />
+                  <Border DockPanel.Dock="Left" Width="10" Background="#1D202A" Margin="0,0,3,0" />
+                  <Border Background="#1D202A" Padding="3">
+                    <Border Height="4" Width="20" Background="#A7B8FF" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                  </Border>
+                </DockPanel>
+              </Border>
+              <TextBlock Text="{ui:Loc '暗色'}" Margin="0,7,0,2" FontWeight="SemiBold" />
+              <TextBlock Text="{ui:Loc '深色层次，适合低光环境'}" FontSize="9" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </RadioButton>
+        </Grid>
+        <DockPanel Margin="0,18,0,20">
+          <md:PackIcon Kind="CheckCircleOutline" Width="14" Height="14" Foreground="{DynamicResource SuccessBrush}" Margin="0,3,8,0" />
+          <TextBlock Text="{ui:Loc '已保存的语言和主题会在下次启动时恢复。'}" Style="{StaticResource FineText}" />
+        </DockPanel>
+        <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,1,0,0" Padding="0,18,0,0">
+          <Button x:Name="DoneButton" Style="{StaticResource PrimaryButton}" Content="{ui:Loc '完成'}" MinWidth="100" HorizontalAlignment="Right" Command="{Binding CloseSettingsCommand}" IsDefault="True" />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

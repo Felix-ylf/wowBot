@@ -1,0 +1,7 @@
+{
+  "CastKey": "1",
+  "InteractKey": "F",
+  "AudioMatchThreshold": 0.50,
+  "BiteTimeoutSeconds": 35,
+  "MaxFish": 0
+}
