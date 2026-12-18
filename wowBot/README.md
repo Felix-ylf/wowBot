@@ -42,7 +42,7 @@ dotnet run --project .\src\app\wowBot.csproj -p:Platform=x64
 - 运行时锁定钓鱼参数、初始化参数、停止监听和重新录样；F9 始终可以停止。返回工具库或切换页面会保留任务和音频状态。
 - 「初始化参数」会从项目内的 `src/app/Configuration/fishing-parameters.json` 读取抛竿键、互动键、声音阈值、咬钩超时和收杆数量，重置并立即保存这五项；语言和主题不会改变。首次启动且没有现存配置时，也从该 JSON 读取钓鱼参数。
 - 侧栏底部「设定」提供中文 / English 和明亮 / 暗色主题，立即应用并自动保存到现有 `settings.json` 的 `DisplayLanguage` / `DisplayTheme`。旧配置默认中文、暗色。
-- 设定弹窗支持 Escape、Enter 完成、Tab 循环与关闭后返回入口焦点。主窗口支持拖动、调整尺寸、最小化和最大化；小窗口中的页面内容可以滚动，运行操作栏固定在底部。
+- 侧栏底部「设定」入口打开独立工作区页面，页面采用与钓鱼模块一致的面包屑和标题结构，不显示关闭按钮；支持 Escape 返回上一个工作区。主窗口支持拖动、调整尺寸、最小化和最大化，小窗口中的页面内容可以滚动，运行操作栏固定在底部。
 
 ## 工作原理
 
@@ -76,7 +76,7 @@ dotnet run --project .\src\app\wowBot.csproj -p:Platform=x64
 | `src/app/App.xaml(.cs)` | Prism 启动、模块目录、日志初始化与退出刷新 |
 | `src/app/Bootstrapper.cs` | 服务注册与单例生命周期 |
 | `src/app/MainWindow.xaml(.cs)` | 主窗口、导航区域与窗口热键关联 |
-| `src/app/Views/` | 工具库、运行控制、音频校准与全局设定弹窗 |
+| `src/app/Views/` | 工具库、运行控制、音频校准与全局设定页面 |
 | `src/app/Presentation/` | 即时翻译、显示偏好与语义主题颜色 |
 | `src/app/ViewModels/` | Prism BindableBase、DelegateCommand 与页面导航 |
 | `src/app/Modules/FishingModule.cs` | 钓鱼工作区的页面导航注册 |

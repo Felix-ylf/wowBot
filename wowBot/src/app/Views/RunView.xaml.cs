@@ -1,3 +1,5 @@
+using cn.felix.wowBot.Client.Controls;
+using cn.felix.wowBot.Client.ViewModels;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +15,19 @@ public partial class RunView : UserControl
         InitializeComponent();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+    }
+
+    private void OnKeyPickerOpening(object? sender, EventArgs e)
+    {
+        if (sender is not KeyPicker picker || DataContext is not RunViewModel vm) return;
+        var settings = vm.Session.Settings;
+        var choices = new Dictionary<string, string>
+        {
+            ["Cast"] = settings.CastKey, ["Interact"] = settings.InteractKey,
+            ["Start"] = vm.StartHotkey, ["Stop"] = vm.StopHotkey, ["Record"] = vm.RecordHotkey
+        };
+        var unavailable = choices.Where(entry => entry.Key != (string)picker.Tag).Select(entry => entry.Value).ToList();
+        picker.UnavailableKeys = unavailable;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

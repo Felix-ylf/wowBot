@@ -58,7 +58,7 @@
                 <Button x:Name="RecordSampleButton" Command="{Binding RecordSampleCommand}" Margin="0,0,8,8">
                   <StackPanel Orientation="Horizontal">
                     <md:PackIcon Kind="RecordCircleOutline" Style="{StaticResource ButtonIcon}" />
-                    <TextBlock Text="{ui:Loc '录制样本  F10'}" />
+                    <TextBlock Text="{ui:Loc '录制样本'}" />
                   </StackPanel>
                 </Button>
               </WrapPanel>

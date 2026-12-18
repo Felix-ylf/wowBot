@@ -61,23 +61,25 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        _viewModel.Initialize();
         if (_hotkeysAttached) return;
         _hotkeysAttached = true;
         _hotkeys.Attach(this);
-        RegisterHotkey(0xA001, Key.F8, _viewModel.StartCommand);
-        RegisterHotkey(0xA002, Key.F9, _viewModel.StopCommand);
-        RegisterHotkey(0xA003, Key.F10, _viewModel.RecordSampleCommand);
+        RegisterHotkey(0xA001, KeyInterop.KeyFromVirtualKey(InputService.ToVirtualKey(_viewModel.Session.Settings.StartHotkey)), _viewModel.StartCommand);
+        RegisterHotkey(0xA002, KeyInterop.KeyFromVirtualKey(InputService.ToVirtualKey(_viewModel.Session.Settings.StopHotkey)), _viewModel.StopCommand);
+        RegisterHotkey(0xA003, KeyInterop.KeyFromVirtualKey(InputService.ToVirtualKey(_viewModel.Session.Settings.RecordHotkey)), _viewModel.RecordSampleCommand);
+        _viewModel.Initialize();
+        UpdateModuleHotkeys();
     }
 
     private void RegisterHotkey(int id, Key key, DelegateCommand command)
     {
         if (!_hotkeys.Register(id, ModifierKeys.None, key, () =>
             {
-                if (command.CanExecute()) command.Execute();
+                if (_viewModel.IsFishingModuleActive && (!_viewModel.IsSettingsOpen || _viewModel.Session.IsRunning) && command.CanExecute()) command.Execute();
             }))
         {
             _logger.LogWarning("{Hotkey} 热键注册失败，可能已被其它程序占用", key);
+            _viewModel.Notifications.Enqueue($"{key} 热键注册失败，可能已被其它程序占用");
         }
     }
 
@@ -90,14 +92,25 @@ public partial class MainWindow : Window
         _viewModel.Dispose();
     }
 
+    private void UpdateModuleHotkeys()
+    {
+        if (!_hotkeysAttached) return;
+        if (!_hotkeys.SetActive(_viewModel.IsFishingModuleActive))
+        {
+            _logger.LogWarning("钓鱼快捷键注册失败，可能已被其它程序占用");
+            _viewModel.Notifications.Enqueue("部分钓鱼快捷键被占用，请在钓鱼设置中修改。");
+        }
+    }
+
     private IInputElement? _previousFocus;
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MainWindowViewModel.IsFishingModuleActive)) UpdateModuleHotkeys();
         if (e.PropertyName != nameof(MainWindowViewModel.IsSettingsOpen)) return;
         if (_viewModel.IsSettingsOpen)
         {
             _previousFocus = Keyboard.FocusedElement;
-            Dispatcher.BeginInvoke(() => PreferencesDialog.FocusLanguage());
+            Dispatcher.BeginInvoke(() => PreferencesPage.FocusLanguage());
         }
         else Dispatcher.BeginInvoke(() => Keyboard.Focus(_previousFocus ?? SettingsButton));
     }

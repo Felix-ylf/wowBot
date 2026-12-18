@@ -19,12 +19,13 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     private readonly SubscriptionToken _navigationSubscription;
     private bool _initialized;
     private int _selectedPageIndex = 2;
-    private bool _isSettingsOpen;
+    private int _pageBeforeSettings = 2;
 
     public MainWindowViewModel(BotSession session, IRegionManager regions, IEventAggregator events,
         ILogger<MainWindowViewModel> logger, DisplayPreferences preferences)
     {
         Session = session;
+        UiText.Current.SetHotkeys(session.Settings.StartHotkey, session.Settings.StopHotkey, session.Settings.RecordHotkey);
         _regions = regions;
         _logger = logger;
         Preferences = preferences;
@@ -41,8 +42,13 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         OpenFishingCommand = new DelegateCommand(() => SelectedPageIndex = 0);
         OpenAudioCommand = new DelegateCommand(() => SelectedPageIndex = 1);
         OpenDataFolderCommand = new DelegateCommand(session.OpenDataFolder);
-        OpenSettingsCommand = new DelegateCommand(() => IsSettingsOpen = true);
-        CloseSettingsCommand = new DelegateCommand(() => IsSettingsOpen = false, () => IsSettingsOpen).ObservesProperty(() => IsSettingsOpen);
+        OpenSettingsCommand = new DelegateCommand(() =>
+        {
+            if (!IsSettingsOpen) _pageBeforeSettings = SelectedPageIndex;
+            SelectedPageIndex = 3;
+        });
+        CloseSettingsCommand = new DelegateCommand(() => SelectedPageIndex = _pageBeforeSettings, () => IsSettingsOpen)
+            .ObservesProperty(() => SelectedPageIndex);
         SetLanguageCommand = new DelegateCommand<string>(preferences.SetLanguage);
         SetThemeCommand = new DelegateCommand<string>(preferences.SetTheme);
     }
@@ -61,23 +67,26 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     public DelegateCommand CloseSettingsCommand { get; }
     public DelegateCommand<string> SetLanguageCommand { get; }
     public DelegateCommand<string> SetThemeCommand { get; }
+    private bool _isFishingModuleActive;
+    public bool IsFishingModuleActive
+    {
+        get => _isFishingModuleActive;
+        private set => SetProperty(ref _isFishingModuleActive, value);
+    }
     public bool IsHome => SelectedPageIndex == 2;
-    public bool IsFishing => !IsHome;
+    public bool IsFishing => SelectedPageIndex is 0 or 1;
+    public bool IsSettingsPage => SelectedPageIndex == 3;
     public bool IsRunPage => SelectedPageIndex == 0;
     public bool IsAudioPage => SelectedPageIndex == 1;
-    public bool IsWorkspaceEnabled => !IsSettingsOpen;
-    public bool IsSettingsOpen
-    {
-        get => _isSettingsOpen;
-        set { if (SetProperty(ref _isSettingsOpen, value)) RaisePropertyChanged(nameof(IsWorkspaceEnabled)); }
-    }
+    public bool IsSettingsClosed => !IsSettingsOpen;
+    public bool IsSettingsOpen => IsSettingsPage;
 
     public int SelectedPageIndex
     {
         get => _selectedPageIndex;
         set
         {
-            if (value is < 0 or > 2) return;
+            if (value is < 0 or > 3) return;
             var previous = _selectedPageIndex;
             if (SetProperty(ref _selectedPageIndex, value))
             {
@@ -96,11 +105,17 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
 
     private void Navigate(int index, int previous)
     {
+        if (index == 3)
+        {
+            IsFishingModuleActive = false;
+            return;
+        }
         var page = index switch { 0 => PageNames.Run, 1 => PageNames.Audio, _ => PageNames.Toolbox };
         _regions.RequestNavigate(RegionNames.MainContent, page, result =>
         {
             if (result.Success)
             {
+                IsFishingModuleActive = index is 0 or 1;
                 _logger.LogDebug("已导航到页面 {Page}", page);
                 return;
             }
@@ -118,6 +133,9 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         RaisePropertyChanged(nameof(IsFishing));
         RaisePropertyChanged(nameof(IsRunPage));
         RaisePropertyChanged(nameof(IsAudioPage));
+        RaisePropertyChanged(nameof(IsSettingsPage));
+        RaisePropertyChanged(nameof(IsSettingsOpen));
+        RaisePropertyChanged(nameof(IsSettingsClosed));
     }
 
     public void Dispose()

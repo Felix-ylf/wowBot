@@ -30,7 +30,18 @@ public sealed class UiText : INotifyPropertyChanged
         }
     }
 
-    public string this[string key] => _language == "en" && _english.TryGetValue(key, out var text) ? text : key;
+    private string[] _hotkeys = ["F8", "F9", "F10"];
+    public void SetHotkeys(string start, string stop, string record)
+    {
+        _hotkeys = [start, stop, record];
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+    }
+
+    // Default shortcut names in translation keys are live placeholders.
+    // One pass prevents cascading replacements when assignments are swapped.
+    public string this[string key] => System.Text.RegularExpressions.Regex.Replace(
+        _language == "en" && _english.TryGetValue(key, out var text) ? text : key,
+        @"\bF(?:8|9|10)\b", m => _hotkeys[m.Value == "F8" ? 0 : m.Value == "F9" ? 1 : 2]);
     public static string Get(string key) => Current[key];
     public static string Format(string key, params object[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, Get(key), args);
     public event PropertyChangedEventHandler? PropertyChanged;

@@ -70,7 +70,7 @@ public sealed class FishingBot : IFishingBot
 
         if (!_audio.HasFingerprint)
         {
-            _logger.LogWarning("还没有咬钩声音样本：先到「音频校准」页按 F10 录一次真实咬钩声");
+            _logger.LogWarning("还没有咬钩声音样本：先到「音频校准」页录一次真实咬钩声");
             SetState(BotState.Error);
             return;
         }

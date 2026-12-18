@@ -3,9 +3,13 @@ using System.Runtime.CompilerServices;
 
 namespace cn.felix.wowBot.Client.Models;
 
-/// <summary>界面绑定配置；语言和主题保存到根目录 settings.json，钓鱼参数保存到 AutoFishing/settings.json。</summary>
+/// <summary>界面绑定配置；语言和主题保存到根目录 settings.json，钓鱼参数与快捷键保存到 AutoFishing/settings.json。</summary>
 public sealed class BotSettings : INotifyPropertyChanged
 {
+    public string StartHotkey { get; set; } = "F8";
+    public string StopHotkey { get; set; } = "F9";
+    public string RecordHotkey { get; set; } = "F10";
+
     private string _castKey = "1";
     private string _interactKey = "F";
     private int _biteTimeoutSeconds = 35;

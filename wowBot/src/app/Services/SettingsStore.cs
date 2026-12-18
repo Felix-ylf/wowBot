@@ -63,7 +63,8 @@ public sealed class SettingsStore : ISettingsStore
     [nameof(BotSettings.DisplayLanguage), nameof(BotSettings.DisplayTheme)];
 
     private static readonly string[] FishingProperties =
-    [nameof(BotSettings.CastKey), nameof(BotSettings.InteractKey),
+    [nameof(BotSettings.StartHotkey), nameof(BotSettings.StopHotkey), nameof(BotSettings.RecordHotkey),
+        nameof(BotSettings.CastKey), nameof(BotSettings.InteractKey),
         nameof(BotSettings.AudioMatchThreshold), nameof(BotSettings.BiteTimeoutSeconds), nameof(BotSettings.MaxFish)];
 
     public BotSettings Load()
@@ -72,7 +73,17 @@ public sealed class SettingsStore : ISettingsStore
         ApplyFishingDefaults(settingsNode, LoadFishingDefaults());
         LoadScope(settingsNode, AppPaths.SettingsFile, GlobalProperties);
         LoadScope(settingsNode, AppPaths.FishingSettingsFile, FishingProperties);
-        return JsonSerializer.Deserialize<BotSettings>(settingsNode.ToJsonString(), Options) ?? new BotSettings();
+        var settings = JsonSerializer.Deserialize<BotSettings>(settingsNode.ToJsonString(), Options) ?? new BotSettings();
+        var shortcuts = new[] { settings.StartHotkey, settings.StopHotkey, settings.RecordHotkey };
+        var codes = new HashSet<ushort>();
+        if (shortcuts.Any(text => !InputService.TryGetVirtualKey(text, out var code) || code == 0x7B || !codes.Add(code)))
+        {
+            _logger.LogWarning("快捷键配置无效，恢复默认快捷键");
+            settings.StartHotkey = "F8";
+            settings.StopHotkey = "F9";
+            settings.RecordHotkey = "F10";
+        }
+        return settings;
     }
 
     private void LoadScope(JsonObject settingsNode, string file, string[] properties)

@@ -106,10 +106,12 @@ public sealed class BotSession : BindableBase, IDisposable
     public bool HasSample { get => _hasSample; private set { if (SetProperty(ref _hasSample, value)) RaiseReadiness(); } }
     public bool AreKeysValid => InputService.TryGetVirtualKey(Settings.CastKey, out var cast)
         && InputService.TryGetVirtualKey(Settings.InteractKey, out var interact)
-        && cast != interact && cast is not (0x77 or 0x78 or 0x79) && interact is not (0x77 or 0x78 or 0x79);
+        && cast != interact && !IsGlobalHotkey(cast) && !IsGlobalHotkey(interact);
+    private bool IsGlobalHotkey(ushort key) => new[] { Settings.StartHotkey, Settings.StopHotkey, Settings.RecordHotkey }
+        .Any(text => InputService.TryGetVirtualKey(text, out var hotkey) && hotkey == key);
     public bool IsReady => WindowFound && HasSample && AreKeysValid;
     public string ReadyText => UiText.Format("{0} / 3 已就绪", (WindowFound ? 1 : 0) + (HasSample ? 1 : 0) + (AreKeysValid ? 1 : 0));
-    public string KeySummary => AreKeysValid ? UiText.Format("抛竿 {0} / 互动 {1}", Settings.CastKey, Settings.InteractKey) : UiText.Get("按键无效或与全局热键冲突");
+    public string KeySummary => AreKeysValid ? UiText.Format("抛竿 {0} / 互动 {1}", Settings.CastKey, Settings.InteractKey) : UiText.Get("按键无效或与钓鱼快捷键冲突");
     public string SampleActionText => UiText.Get(HasSample ? "已录制 · 重新校准 →" : "未录制 · 前往校准 →");
     public string GlobalStatusText => UiText.Get(IsRunning ? "无人值守钓鱼运行中" : "当前无运行任务");
     public string ToolStatusText => UiText.Get(IsRunning ? "工具运行中" : "声音识别模式");
@@ -172,7 +174,7 @@ public sealed class BotSession : BindableBase, IDisposable
         }
         if (!_audio.HasFingerprint)
         {
-            _logger.LogWarning("还没有咬钩声音样本：先到「音频校准」页按 F10 录一次真实咬钩声");
+            _logger.LogWarning("还没有咬钩声音样本：先到「音频校准」页录一次真实咬钩声");
             Notify("请先到「音频校准」页录制咬钩声音样本");
             return;
         }
@@ -277,6 +279,15 @@ public sealed class BotSession : BindableBase, IDisposable
             _logger.LogError(ex, "打开数据目录失败：{Directory}", AppPaths.Root);
             Notify(UiText.Get("打开目录失败：") + ex.Message);
         }
+    }
+
+    public void SaveHotkeys(string start, string stop, string record)
+    {
+        Settings.StartHotkey = start;
+        Settings.StopHotkey = stop;
+        Settings.RecordHotkey = record;
+        _settingsStore.Save(Settings);
+        UiText.Current.SetHotkeys(start, stop, record);
     }
 
     public void InitializeParameters()

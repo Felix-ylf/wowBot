@@ -40,6 +40,13 @@ public sealed class GlobalHotkey : IDisposable
         return true;
     }
 
+    public void UnregisterAll()
+    {
+        foreach (var id in _ids) NativeMethods.UnregisterHotKey(_source.Handle, id);
+        _ids.Clear();
+        _handlers.Clear();
+    }
+
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg == WmHotkey && _handlers.TryGetValue(wParam.ToInt32(), out var callback))

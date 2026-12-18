@@ -8,7 +8,7 @@
   </Window.InputBindings>
   <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1">
     <Grid>
-      <Grid x:Name="ApplicationSurface" IsEnabled="{Binding IsWorkspaceEnabled}">
+      <Grid x:Name="ApplicationSurface">
         <Grid.RowDefinitions>
           <RowDefinition Height="30" />
           <RowDefinition Height="86" />
@@ -156,12 +156,10 @@
                 </DockPanel>
               </Border>
             </StackPanel>
-            <ContentControl Grid.Row="1" prism:RegionManager.RegionName="MainContentRegion" />
+            <ContentControl x:Name="MainContent" Grid.Row="1" prism:RegionManager.RegionName="MainContentRegion" Visibility="{Binding IsSettingsClosed, Converter={StaticResource BoolVisibility}}" />
+            <views:SettingsView x:Name="PreferencesPage" Grid.Row="0" Grid.RowSpan="2" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolVisibility}}" />
           </Grid>
         </Grid>
-      </Grid>
-      <Grid x:Name="SettingsOverlay" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolVisibility}}" Background="#A6080B13" Panel.ZIndex="20" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle" FocusManager.IsFocusScope="True">
-        <views:SettingsView x:Name="PreferencesDialog" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" />
       </Grid>
       <md:Snackbar x:Name="FeedbackSnackbar" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Panel.ZIndex="30" MessageQueue="{Binding Notifications}" />
     </Grid>

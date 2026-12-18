@@ -7,7 +7,6 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <TextBlock Text="{ui:Loc '为你的艾泽拉斯之旅，准备一些顺手的工具。'}" Style="{StaticResource FineText}" />
-      <TextBlock Grid.Column="1" Text="{ui:Loc 'F8 开始 · F9 停止 · F10 录制样本'}" Style="{StaticResource FineText}" Margin="16,0,0,0" />
     </Grid>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <StackPanel>
