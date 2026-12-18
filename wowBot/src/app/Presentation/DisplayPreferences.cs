@@ -32,12 +32,12 @@ public sealed class DisplayPreferences(BotSettings settings, ISettingsStore stor
         var palette = new PaletteHelper();
         var theme = palette.GetTheme();
         theme.SetBaseTheme(light ? BaseTheme.Light : BaseTheme.Dark);
-        theme.SetPrimaryColor(Color(light ? "#6B62B4" : "#A7B8FF"));
+        theme.SetPrimaryColor(Color(light ? "#6554B6" : "#B7B6FF"));
         theme.SetSecondaryColor(Color(light ? "#187857" : "#65D6C2"));
         palette.SetTheme(theme);
         var colors = light
-            ? new[] { "#F4F6FC", "#FFFFFF", "#F0F3FA", "#D6DDEC", "#252B3D", "#59647B", "#737E98", "#6B62B4", "#EAE7F7", "#187857", "#966000", "#B54B61", "#ECEFF7", "#FFFFFF", "#EEF1F9" }
-            : new[] { "#14161D", "#1D202A", "#171A22", "#303542", "#E7E9F1", "#A6ADBE", "#737D93", "#A7B8FF", "#2A3047", "#70D6B4", "#F0C37E", "#FFB1B7", "#161820", "#171922", "#202535" };
+            ? new[] { "#F5F6FB", "#FFFFFF", "#F0F3FA", "#DFE3EF", "#252B3D", "#59647B", "#65718B", "#6554B6", "#EAE7F7", "#187857", "#966000", "#B54B61", "#EEF0F8", "#FFFFFF", "#ECEBFA" }
+            : new[] { "#11141C", "#1B202D", "#151A25", "#2D3547", "#EDF0F8", "#ADB7CC", "#909CB5", "#B7B6FF", "#30304C", "#70D6B4", "#F0C37E", "#FFB1B7", "#151923", "#151923", "#22283D" };
         var keys = new[] { "BgBrush", "PanelBrush", "InsetBrush", "PanelBorderBrush", "TextBrush", "SubTextBrush", "FaintBrush", "AccentBrush", "AccentSurfaceBrush", "SuccessBrush", "WarningBrush", "ErrorBrush", "SidebarBrush", "HeaderBrush", "ToolHeaderBrush" };
         for (var i = 0; i < keys.Length; i++)
             Application.Current.Resources[keys[i]] = new SolidColorBrush(Color(colors[i]));

@@ -1,7 +1,7 @@
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Net.Http.Headers;
 
 namespace cn.felix.wowBot.Client.Services;
 
@@ -9,6 +9,34 @@ public sealed class AuthenticationClient : IDisposable
 {
     private readonly HttpClient _http = new();
     public string? AccessToken { get; private set; }
+
+    public async Task<T> PostAsync<T>(string baseUrl, string path, object body, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(AccessToken)) throw new InvalidOperationException("请先登录服务器，再提交数据。");
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromMinutes(10));
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{ValidateBaseUrl(baseUrl)}/{path.TrimStart('/')}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
+        request.Content = JsonContent.Create(body);
+        // Separate timeout for large imports; ordinary reads keep their existing timeout.
+        using var upload = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        using var response = await upload.SendAsync(request, timeout.Token);
+        if (!response.IsSuccessStatusCode) throw new InvalidOperationException(await ReadError(response));
+        return await response.Content.ReadFromJsonAsync<T>(cancellationToken: timeout.Token)
+            ?? throw new InvalidOperationException("服务器返回了空响应。");
+    }
+
+    public async Task<T> GetAsync<T>(string baseUrl, string path, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(AccessToken)) throw new InvalidOperationException("请先登录服务器，再查看拍卖行数据。");
+        var root = ValidateBaseUrl(baseUrl);
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"{root}/{path.TrimStart('/')}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
+        using var response = await _http.SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode) throw new InvalidOperationException(await ReadError(response));
+        return await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken)
+            ?? throw new InvalidOperationException("服务器返回了空响应。");
+    }
 
     public async Task<string> LoginAsync(string baseUrl, string code, string password)
     {

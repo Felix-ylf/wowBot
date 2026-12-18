@@ -14,6 +14,7 @@ public sealed class FishingModule : IModule
         containerRegistry.RegisterForNavigation<ToolboxView, ToolboxViewModel>(PageNames.Toolbox);
         containerRegistry.RegisterForNavigation<RunView, RunViewModel>(PageNames.Run);
         containerRegistry.RegisterForNavigation<AudioView, AudioViewModel>(PageNames.Audio);
+        containerRegistry.RegisterForNavigation<AuctionHouseView, AuctionHouseViewModel>(PageNames.Auctions);
     }
 
     public void OnInitialized(IContainerProvider containerProvider)

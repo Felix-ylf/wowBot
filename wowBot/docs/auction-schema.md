@@ -35,6 +35,8 @@
 
 ## 接入情况
 
+现已接入 AuctionatorDT 文件导入：客户端解析后调用 `POST /api/auctions/imports`，服务端在事务内写入已有实体。插件来源使用独立命名空间和负数本地编号，具体约定及使用方法见 [auction-import.md](auction-import.md)。以下为初始模型设计记录。
+
 实体、DbSet、EF Core 字段长度、唯一索引、查询索引和外键已配置。
 本次仅完成模型设计，不执行数据库迁移或连接实际数据库。
 迁移应通过项目 DBMigrations 按目标数据库生成并审阅；具体提供程序的建表兼容性仍需在该阶段验证。

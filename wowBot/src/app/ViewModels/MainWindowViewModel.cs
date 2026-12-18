@@ -9,6 +9,7 @@ using cn.felix.wowBot.Client.Navigation;
 using cn.felix.wowBot.Client.Services;
 using cn.felix.wowBot.Client.Presentation;
 using cn.felix.wowBot.Client.Views;
+using cn.felix.wowBot.Client.Models;
 using System.Windows;
 
 namespace cn.felix.wowBot.Client.ViewModels;
@@ -22,18 +23,21 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     private bool _initialized;
     private int _selectedPageIndex = 2;
     private int _pageBeforeSettings = 2;
-    private readonly AuthenticationClient _authentication = new();
+    private readonly AuthenticationClient _authentication;
     private string? _loggedInUserName;
-    private string? _authenticatedApiBaseUrl;
 
     public MainWindowViewModel(BotSession session, IRegionManager regions, IEventAggregator events,
-        ILogger<MainWindowViewModel> logger, DisplayPreferences preferences)
+        ILogger<MainWindowViewModel> logger, DisplayPreferences preferences, AuthenticationClient authentication, ToolCatalog toolCatalog)
     {
         Session = session;
         UiText.Current.SetHotkeys(session.Settings.StartHotkey, session.Settings.StopHotkey, session.Settings.RecordHotkey);
         _regions = regions;
         _logger = logger;
         Preferences = preferences;
+        _authentication = authentication;
+        Tools = toolCatalog.Tools;
+        foreach (var tool in Tools)
+            tool.Command = new DelegateCommand(() => SelectedPageIndex = tool.NavigationIndex);
         preferences.Apply();
         _notificationSubscription = events.GetEvent<NotificationEvent>()
             .Subscribe(message => Notifications.Enqueue(message));
@@ -46,11 +50,12 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         OpenToolboxCommand = new DelegateCommand(() => SelectedPageIndex = 2);
         OpenFishingCommand = new DelegateCommand(() => SelectedPageIndex = 0);
         OpenAudioCommand = new DelegateCommand(() => SelectedPageIndex = 1);
+        OpenAuctionsCommand = new DelegateCommand(() => SelectedPageIndex = 3);
         OpenDataFolderCommand = new DelegateCommand(session.OpenDataFolder);
         OpenSettingsCommand = new DelegateCommand(() =>
         {
             if (!IsSettingsOpen) _pageBeforeSettings = SelectedPageIndex;
-            SelectedPageIndex = 3;
+            SelectedPageIndex = 4;
         });
         CloseSettingsCommand = new DelegateCommand(() => SelectedPageIndex = _pageBeforeSettings, () => IsSettingsOpen)
             .ObservesProperty(() => SelectedPageIndex);
@@ -66,6 +71,7 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     }
 
     public BotSession Session { get; }
+    public IList<ToolDefinition> Tools { get; }
     public SnackbarMessageQueue Notifications { get; } = new(TimeSpan.FromSeconds(3));
     public DelegateCommand StartCommand { get; }
     public DelegateCommand StopCommand { get; }
@@ -74,6 +80,7 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     public DelegateCommand OpenToolboxCommand { get; }
     public DelegateCommand OpenFishingCommand { get; }
     public DelegateCommand OpenAudioCommand { get; }
+    public DelegateCommand OpenAuctionsCommand { get; }
     public DelegateCommand OpenDataFolderCommand { get; }
     public DelegateCommand OpenSettingsCommand { get; }
     public DelegateCommand CloseSettingsCommand { get; }
@@ -101,7 +108,6 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         { Owner = Application.Current.MainWindow };
         if (dialog.ShowDialog() == true)
         {
-            _authenticatedApiBaseUrl = Session.Settings.ServerApiBaseUrl;
             LoggedInUserName = dialog.UserName;
         }
         LoginCommand.RaiseCanExecuteChanged();
@@ -113,9 +119,8 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     {
         try
         {
-            await _authentication.LogoutAsync(_authenticatedApiBaseUrl ?? Session.Settings.ServerApiBaseUrl);
+            await _authentication.LogoutAsync(Session.Settings.ServerApiBaseUrl);
             LoggedInUserName = null;
-            _authenticatedApiBaseUrl = null;
             Notifications.Enqueue("已登出");
         }
         catch (Exception ex) { Notifications.Enqueue(ex.Message); }
@@ -130,7 +135,8 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     }
     public bool IsHome => SelectedPageIndex == 2;
     public bool IsFishing => SelectedPageIndex is 0 or 1;
-    public bool IsSettingsPage => SelectedPageIndex == 3;
+    public bool IsAuctions => SelectedPageIndex == 3;
+    public bool IsSettingsPage => SelectedPageIndex == 4;
     public bool IsRunPage => SelectedPageIndex == 0;
     public bool IsAudioPage => SelectedPageIndex == 1;
     public bool IsSettingsClosed => !IsSettingsOpen;
@@ -141,10 +147,11 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         get => _selectedPageIndex;
         set
         {
-            if (value is < 0 or > 3) return;
+            if (value is < 0 or > 4) return;
             var previous = _selectedPageIndex;
             if (SetProperty(ref _selectedPageIndex, value))
             {
+                UpdateSelectedTools();
                 RaisePageProperties();
                 if (_initialized) Navigate(value, previous);
             }
@@ -160,12 +167,12 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
 
     private void Navigate(int index, int previous)
     {
-        if (index == 3)
+        if (index == 4)
         {
             IsFishingModuleActive = false;
             return;
         }
-        var page = index switch { 0 => PageNames.Run, 1 => PageNames.Audio, _ => PageNames.Toolbox };
+        var page = index switch { 0 => PageNames.Run, 1 => PageNames.Audio, 3 => PageNames.Auctions, _ => PageNames.Toolbox };
         _regions.RequestNavigate(RegionNames.MainContent, page, result =>
         {
             if (result.Success)
@@ -185,12 +192,18 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     private void RaisePageProperties()
     {
         RaisePropertyChanged(nameof(IsHome));
+        RaisePropertyChanged(nameof(IsAuctions));
         RaisePropertyChanged(nameof(IsFishing));
         RaisePropertyChanged(nameof(IsRunPage));
         RaisePropertyChanged(nameof(IsAudioPage));
         RaisePropertyChanged(nameof(IsSettingsPage));
         RaisePropertyChanged(nameof(IsSettingsOpen));
         RaisePropertyChanged(nameof(IsSettingsClosed));
+    }
+
+    private void UpdateSelectedTools()
+    {
+        foreach (var tool in Tools) tool.IsSelected = SelectedPageIndex == tool.NavigationIndex;
     }
 
     public void Dispose()

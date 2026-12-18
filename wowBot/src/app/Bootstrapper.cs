@@ -26,5 +26,20 @@ public static class Bootstrapper
         registry.RegisterSingleton<BotSession>();
         registry.RegisterSingleton<DisplayPreferences>();
         registry.RegisterSingleton<IWindowHotkeyService, WindowHotkeyService>();
+        registry.RegisterSingleton<AuthenticationClient>();
+        var toolCatalog = new ToolCatalog();
+        toolCatalog.Register(new ToolDefinition
+        {
+            Name = "无人值守钓鱼", Category = "AUTOMATION / FISHING", Description = "听声识别咬钩，自动收杆，循环下一竿。",
+            Details = "配置游戏按键与声音样本后，即可开始自动钓鱼。", Icon = "Fish", NavigationIndex = 0,
+            Features = ["声音识别", "全局热键", "自动循环"]
+        });
+        toolCatalog.Register(new ToolDefinition
+        {
+            Name = "离线拍卖行", Category = "MARKET / AUCTION HOUSE", Description = "按采集批次浏览拍卖行数据，快速筛选物品与价格。",
+            Details = "支持物品、品质、价格、等级、数量和时限筛选。", Icon = "Gavel", NavigationIndex = 3,
+            Features = ["采集批次", "组合筛选", "分页查询"]
+        });
+        registry.RegisterInstance(toolCatalog);
     }
 }

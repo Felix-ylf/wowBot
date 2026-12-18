@@ -1,0 +1,172 @@
+<UserControl x:Class="cn.felix.wowBot.Client.Views.AuctionHouseView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:views="clr-namespace:cn.felix.wowBot.Client.Views" prism:ViewModelLocator.AutoWireViewModel="True">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid Margin="0,2,0,20">
+      <StackPanel Orientation="Horizontal">
+        <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+          <md:PackIcon Kind="Gavel" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+        </Border>
+        <StackPanel>
+          <TextBlock Text="离线拍卖行" FontSize="24" FontWeight="SemiBold" />
+          <TextBlock Text="按采集批次回看市场挂单，快速定位价格与物品。" Style="{StaticResource CaptionText}" Margin="0,4,0,0" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+    <TabControl Grid.Row="1" Grid.RowSpan="2" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+      <TabControl.Resources>
+        <Style TargetType="TabItem">
+          <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}" />
+          <Setter Property="FontSize" Value="12" />
+          <Setter Property="Height" Value="40" />
+          <Setter Property="Padding" Value="3,0,3,10" />
+          <Setter Property="Margin" Value="0,0,30,0" />
+          <Setter Property="Cursor" Value="Hand" />
+          <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="TabItem">
+                <Border x:Name="TabBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
+                  <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                  </Trigger>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                  </Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentSurfaceBrush}" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </TabControl.Resources>
+      <TabControl.Template>
+        <ControlTemplate TargetType="TabControl">
+          <Grid KeyboardNavigation.TabNavigation="Local">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,20">
+              <TabPanel IsItemsHost="True" HorizontalAlignment="Left" Margin="0,0,0,4" KeyboardNavigation.TabIndex="1" />
+            </Border>
+            <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" KeyboardNavigation.TabIndex="2" />
+          </Grid>
+        </ControlTemplate>
+      </TabControl.Template>
+      <TabItem AutomationProperties.Name="市场查询">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal">
+            <md:PackIcon Kind="Magnify" Style="{StaticResource ButtonIcon}" />
+            <TextBlock Text="市场查询" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
+          </StackPanel>
+        </TabItem.Header>
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding StatusText}" Style="{StaticResource FineText}" />
+              <TextBlock Text="{Binding PageSummary}" Style="{StaticResource FineText}" Margin="0,4,0,0" />
+            </StackPanel>
+            <Button x:Name="QueryButton" Grid.Column="1" Command="{Binding ToggleQueryPanelCommand}" Style="{StaticResource PrimaryButton}" Padding="18,9" Content="查询　⌄" />
+            <Popup IsOpen="{Binding IsQueryPanelOpen, Mode=TwoWay}" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" PlacementTarget="{Binding ElementName=QueryButton}" Placement="Bottom" HorizontalOffset="0" VerticalOffset="8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+              <Border Width="560" Padding="20" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="12">
+                <StackPanel>
+                  <TextBlock Text="查询条件" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,14" />
+                  <TextBlock Text="采集批次（必选）" Style="{StaticResource FineText}" Margin="1,0,0,5" />
+                  <ComboBox ItemsSource="{Binding Batches}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedBatchId, Mode=TwoWay}" Height="40" Margin="0,0,0,14" Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" />
+                  <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="搜索物品名称 / ID / 拍卖行" Margin="0,0,0,10" />
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding SelectedQuality}" Height="42" Margin="0,0,6,0" Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding TimeLeftOptions}" SelectedItem="{Binding SelectedTimeLeft}" Height="42" Margin="6,0,0,0" Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" />
+                  </Grid>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition />
+                      <RowDefinition />
+                      <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <TextBox Text="{Binding MinPrice, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最低单价（铜）" Margin="0,0,6,8" />
+                    <TextBox Grid.Column="1" Text="{Binding MaxPrice, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最高单价（铜）" Margin="6,0,0,8" />
+                    <TextBox Grid.Row="1" Text="{Binding MinLevel, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最低物品等级" Margin="0,0,6,8" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MaxLevel, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最高物品等级" Margin="6,0,0,8" />
+                    <TextBox Grid.Row="2" Text="{Binding MinQuantity, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最低堆叠数量" Margin="0,0,6,0" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxQuantity, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最高堆叠数量" Margin="6,0,0,0" />
+                  </Grid>
+                  <TextBlock Text="价格输入单位：铜币" Style="{StaticResource FineText}" Margin="0,8,0,0" />
+                  <DockPanel Margin="0,16,0,0" LastChildFill="False">
+                    <Button DockPanel.Dock="Left" Command="{Binding ClearFiltersCommand}" Style="{StaticResource SecondaryButton}" Content="清空" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                      <Button Command="{Binding CloseQueryPanelCommand}" Style="{StaticResource SecondaryButton}" Content="取消" Margin="0,0,8,0" />
+                      <Button Command="{Binding ApplyFiltersCommand}" Style="{StaticResource PrimaryButton}" Content="查询" MinWidth="92" />
+                    </StackPanel>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+            </Popup>
+          </Grid>
+          <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Text="{Binding StatusText}" Style="{StaticResource FineText}" Margin="2,0,0,8" />
+            <DataGrid Grid.Row="1" ItemsSource="{Binding Listings}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="True" CanUserSortColumns="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeight="48" ColumnHeaderHeight="38" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" AlternatingRowBackground="{DynamicResource InsetBrush}" RowBackground="{DynamicResource PanelBrush}" HorizontalGridLinesBrush="{DynamicResource PanelBorderBrush}">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="物品 ID" Binding="{Binding ItemId}" Width="85" />
+                <DataGridTextColumn Header="物品" Binding="{Binding Name}" Width="2*" MinWidth="180" />
+                <DataGridTextColumn Header="品质" Binding="{Binding Quality}" Width="75" />
+                <DataGridTextColumn Header="装等" Binding="{Binding ItemLevel, TargetNullValue=—}" Width="65" />
+                <DataGridTextColumn Header="变体" Binding="{Binding Variant}" Width="85" />
+                <DataGridTextColumn Header="数量" Binding="{Binding Quantity, StringFormat=N0}" Width="80" />
+                <DataGridTextColumn Header="价格" Binding="{Binding DisplayPrice}" Width="1.4*" MinWidth="150" />
+                <DataGridTextColumn Header="时限" Binding="{Binding TimeLeft, TargetNullValue=—}" Width="100" />
+                <DataGridTextColumn Header="拍卖行" Binding="{Binding House}" Width="1.1*" MinWidth="120" />
+                <DataGridTextColumn Header="区域" Binding="{Binding Region}" Width="65" />
+              </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,9,0,0">
+              <Button Command="{Binding PreviousPageCommand}" Style="{StaticResource SecondaryButton}" Content="上一页" Margin="0,0,8,0" />
+              <TextBlock Text="{Binding PageSummary}" VerticalAlignment="Center" Style="{StaticResource FineText}" Margin="0,0,8,0" />
+              <Button Command="{Binding NextPageCommand}" Style="{StaticResource SecondaryButton}" Content="下一页" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </TabItem>
+      <TabItem AutomationProperties.Name="数据导入">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal">
+            <md:PackIcon Kind="DatabaseImport" Style="{StaticResource ButtonIcon}" />
+            <TextBlock Text="数据导入" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
+          </StackPanel>
+        </TabItem.Header>
+        <views:AuctionImportView DataContext="{Binding Import}" />
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

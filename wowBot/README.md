@@ -6,6 +6,8 @@
 
 ## 运行
 
+离线拍卖行新增「数据导入」页：选择 AuctionatorDT 的 SavedVariables 目录，读取并预览扫描文件，再通过登录后的 API 提交入库。导入成功后可在「市场查询」页查看对应批次；重复提交同一扫描不会重复写入。安装、数据范围及接口说明见 [拍卖行导入](docs/auction-import.md)。
+
 在项目根目录执行：
 
 ```powershell

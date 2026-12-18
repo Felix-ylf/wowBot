@@ -104,15 +104,13 @@
                 </RadioButton>
                 <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="10,22,10,20" />
                 <TextBlock Text="{ui:Loc '已添加的工具'}" Style="{StaticResource FineText}" Margin="13,0,0,10" />
-                <RadioButton x:Name="FishingNav" GroupName="Workspace" Style="{StaticResource NavButton}" IsChecked="{Binding IsFishing, Mode=OneWay}" Command="{Binding OpenFishingCommand}">
-                  <Grid>
-                    <StackPanel Orientation="Horizontal">
-                      <md:PackIcon Kind="Fish" Style="{StaticResource ButtonIcon}" />
-                      <TextBlock Text="{ui:Loc '无人值守钓鱼'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="11" />
-                    </StackPanel>
-                    <Ellipse Fill="{DynamicResource SuccessBrush}" Width="5" Height="5" HorizontalAlignment="Right" Visibility="{Binding Session.IsRunning, Converter={StaticResource BoolVisibility}}" />
-                  </Grid>
-                </RadioButton>
+                <ItemsControl ItemsSource="{Binding Tools}">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <RadioButton GroupName="Workspace" Style="{StaticResource NavButton}" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding Command}">
+                      <StackPanel Orientation="Horizontal"><md:PackIcon Kind="{Binding Icon}" Style="{StaticResource ButtonIcon}"/><TextBlock Text="{Binding Name}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="11"/></StackPanel>
+                    </RadioButton>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
               </StackPanel>
             </DockPanel>
           </Border>

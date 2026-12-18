@@ -16,6 +16,7 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddControllers();
         builder.Services.AddDatabase(builder.Configuration);
+        builder.Services.AddScoped<Auctions.AuctionImportService>();
         builder.Services.AddScoped<UserAgent>();
         builder.Services.AddScoped<UserManagementService>();
         var jwt = JwtSettings.Load(builder.Configuration, builder.Environment);
