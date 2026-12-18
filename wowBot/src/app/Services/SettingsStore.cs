@@ -14,8 +14,6 @@ public static class AppPaths
 
     public static string SettingsFile => Path.Combine(Root, "settings.json");
 
-    public static string LogDirectory => Path.Combine(Root, "logs");
-
     private static string EnsureRoot()
     {
         var dir = Path.Combine(

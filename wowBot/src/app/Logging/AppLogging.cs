@@ -1,7 +1,6 @@
-using System.IO;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Serilog;
-using Serilog.Events;
 using Serilog.Extensions.Logging;
 
 namespace cn.felix.wowBot.Client.Logging;
@@ -10,37 +9,48 @@ namespace cn.felix.wowBot.Client.Logging;
 public sealed class AppLogging : IDisposable
 {
     private readonly Serilog.Core.Logger _logger;
+    private readonly IConfigurationRoot _configuration;
     private int _disposed;
 
-    public AppLogging(string directory, long fileSizeLimitBytes = 10 * 1024 * 1024,
-        int retainedFileCountLimit = 60)
+    public AppLogging()
     {
-        Directory.CreateDirectory(directory);
-        var path = Path.Combine(directory, "wowbot-.log");
-        _logger = new LoggerConfiguration()
-            .MinimumLevel.Debug()
-            .Enrich.FromLogContext()
-            .Enrich.WithProperty("ProcessId", Environment.ProcessId)
-            .WriteTo.Sink(UiBuffer, restrictedToMinimumLevel: LogEventLevel.Information)
-            .WriteTo.Async(sinks => sinks.File(new FileLogFormatter(), path,
-                rollingInterval: RollingInterval.Day,
-                fileSizeLimitBytes: fileSizeLimitBytes,
-                rollOnFileSizeLimit: true,
-                retainedFileCountLimit: retainedFileCountLimit,
-                retainedFileTimeLimit: TimeSpan.FromDays(14),
-                shared: true),
-                bufferSize: 10000, blockWhenFull: false)
-            .CreateLogger();
-        Factory = new SerilogLoggerFactory(_logger, dispose: false);
+        var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+        if (string.IsNullOrWhiteSpace(environment))
+        {
+#if DEBUG
+            environment = "Development";
+#else
+            environment = "Production";
+#endif
+        }
+
+        _configuration = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+            .AddJsonFile($"appsettings.{environment}.json", optional: true, reloadOnChange: true)
+            .Build();
+        try
+        {
+            _logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(_configuration)
+                .CreateLogger();
+            Factory = new SerilogLoggerFactory(_logger, dispose: false);
+        }
+        catch
+        {
+            (_configuration as IDisposable)?.Dispose();
+            throw;
+        }
     }
 
     public ILoggerFactory Factory { get; }
-    public UiLogBuffer UiBuffer { get; } = new();
+    public UiLogBuffer UiBuffer => UiLogBuffer.Instance;
 
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         Factory.Dispose();
         _logger.Dispose();
+        (_configuration as IDisposable)?.Dispose();
     }
 }

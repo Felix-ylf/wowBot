@@ -18,7 +18,7 @@ public partial class App : PrismApplication
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        _logging = new AppLogging(AppPaths.LogDirectory);
+        _logging = new AppLogging();
         _logger = _logging.Factory.CreateLogger<App>();
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;

@@ -7,6 +7,9 @@ namespace cn.felix.wowBot.Client.Logging;
 /// <summary>A bounded handoff from logging threads to the UI. No WPF objects are touched here.</summary>
 public sealed class UiLogBuffer : ILogEventSink
 {
+    // JSON configuration and the UI must use the same buffer instance.
+    public static UiLogBuffer Instance { get; } = new();
+
     public const int Capacity = 400;
     private readonly object _gate = new();
     private readonly Queue<string> _pending = new();

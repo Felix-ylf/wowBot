@@ -10,10 +10,13 @@ namespace cn.felix.wowBot.Client.Logging;
 /// <summary>Readable messages followed by every structured field, including fields used in the message.</summary>
 public sealed class FileLogFormatter : ITextFormatter
 {
-    private readonly MessageTemplateTextFormatter _prefix = new(
-        "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{SourceContext}] {Message:lj} ",
-        CultureInfo.InvariantCulture);
+    private readonly MessageTemplateTextFormatter _prefix;
     private readonly JsonValueFormatter _properties = new(typeTagName: null);
+
+    public FileLogFormatter(string outputTemplate)
+    {
+        _prefix = new MessageTemplateTextFormatter(outputTemplate, CultureInfo.InvariantCulture);
+    }
 
     public void Format(LogEvent logEvent, TextWriter output)
     {
