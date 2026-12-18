@@ -10,6 +10,7 @@ public static partial class DatabaseAgentModelBuilder
     public static ModelBuilder ApplyConfigurations(this ModelBuilder modelBuilder)
     {
         ConfigureUser(modelBuilder.Entity<User>());
+        ConfigureAuthSession(modelBuilder.Entity<AuthSession>());
 
         return modelBuilder;
     }
@@ -21,7 +22,7 @@ public static partial class DatabaseAgentModelBuilder
         builder.HasIndex(x => x.Code).IsUnique();
 
         builder.Property(x => x.Code).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.Password).HasMaxLength(12).IsRequired();
+        builder.Property(x => x.Password).HasMaxLength(128).IsRequired();
         builder.Property(x => x.Name).HasMaxLength(50).IsRequired();
 
         List<User> users = new List<User>();
@@ -39,6 +40,17 @@ public static partial class DatabaseAgentModelBuilder
         users.Add(user);
 
         builder.HasData(users);
+    }
+
+    private static void ConfigureAuthSession(EntityTypeBuilder<AuthSession> builder)
+    {
+        ConfigureBase(builder, "t_AuthSession");
+
+        builder.HasIndex(x => x.RefreshTokenHash).IsUnique();
+        builder.HasIndex(x => x.UserId);
+        builder.HasIndex(x => x.RefreshExpiresAtUtc);
+
+        builder.Property(x => x.RefreshTokenHash).HasMaxLength(64).IsRequired();
     }
 
     private static void ConfigureBase<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] TEntity>(EntityTypeBuilder<TEntity> builder, string tableName) where TEntity : Base
