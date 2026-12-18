@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<BaseOutputPath>$(SharedDll)</BaseOutputPath>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>Agent</AssemblyName>
+		<RootNamespace>cn.felix.wowBot.Agent</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+		<PackageReference Include="Oracle.EntityFrameworkCore" Version="10.23.26301" />
+		<PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.9" />
+		<PackageReference Include="StackExchange.Redis" Version="3.4.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<Reference Include="Entity">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Entity.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+		<Reference Include="Helper">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Helper.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+</Project>

@@ -1,4 +1,4 @@
-namespace WowBot.Services.Audio;
+namespace cn.felix.wowBot.client.Services.Audio;
 
 public interface IAudioBiteDetector : IDisposable
 {

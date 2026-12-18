@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace WowBot.Models;
+namespace cn.felix.wowBot.client.Models;
 
 /// <summary>机器人配置，直接与界面双向绑定，并持久化为 %AppData%\wowBot\settings.json。</summary>
 public sealed class BotSettings : INotifyPropertyChanged

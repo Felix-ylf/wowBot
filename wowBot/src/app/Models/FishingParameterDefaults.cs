@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace WowBot.Models;
+namespace cn.felix.wowBot.client.Models;
 
 /// <summary>Fishing parameter defaults bundled with the application.</summary>
 public sealed class FishingParameterDefaults

@@ -3,9 +3,9 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
-using WowBot.Models;
+using cn.felix.wowBot.client.Models;
 
-namespace WowBot.Services;
+namespace cn.felix.wowBot.client.Services;
 
 /// <summary>配置与应用数据的落盘位置：%AppData%\wowBot\。</summary>
 public static class AppPaths

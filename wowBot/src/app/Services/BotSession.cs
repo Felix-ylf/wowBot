@@ -6,13 +6,13 @@ using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using Prism.Events;
 using Prism.Mvvm;
-using WowBot.Events;
-using WowBot.Logging;
-using WowBot.Models;
-using WowBot.Presentation;
-using WowBot.Services.Audio;
+using cn.felix.wowBot.client.Events;
+using cn.felix.wowBot.client.Logging;
+using cn.felix.wowBot.client.Models;
+using cn.felix.wowBot.client.Presentation;
+using cn.felix.wowBot.client.Services.Audio;
 
-namespace WowBot.Services;
+namespace cn.felix.wowBot.client.Services;
 
 /// <summary>
 /// Shared application state and operations. Pages never create their own bot or audio capture.

@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace WowBot.Services;
+namespace cn.felix.wowBot.client.Services;
 
 public interface IWindowHotkeyService : IDisposable
 {

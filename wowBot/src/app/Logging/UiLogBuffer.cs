@@ -2,7 +2,7 @@ using System.Globalization;
 using Serilog.Core;
 using Serilog.Events;
 
-namespace WowBot.Logging;
+namespace cn.felix.wowBot.client.Logging;
 
 /// <summary>A bounded handoff from logging threads to the UI. No WPF objects are touched here.</summary>
 public sealed class UiLogBuffer : ILogEventSink

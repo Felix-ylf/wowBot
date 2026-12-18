@@ -4,9 +4,8 @@ using System.Reflection;
 using Microsoft.Extensions.Logging;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
-using WowBot.Services;
 
-namespace WowBot.Services.Audio;
+namespace cn.felix.wowBot.client.Services.Audio;
 
 /// <summary>
 /// 用声音判断浮标下沉（咬钩）：先把一段真实咬钩声存成"指纹"，

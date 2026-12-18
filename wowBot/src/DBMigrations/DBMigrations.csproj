@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>DBMigrations</AssemblyName>
+		<RootNamespace>cn.felix.wowBot.DBMigrations</RootNamespace>
+		<DefaultItemExcludes>$(DefaultItemExcludes);publish*/**</DefaultItemExcludes>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+		<PackageReference Include="Oracle.EntityFrameworkCore" Version="10.23.26301" />
+		<PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.9" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" PrivateAssets="all" Publish="true" />
+	</ItemGroup>
+	<ItemGroup>
+		<Reference Include="Agent">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Agent.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+		<Reference Include="Entity">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Entity.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+		<Reference Include="Helper">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Helper.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+	<ItemGroup>
+		<None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<!-- 迁移原文件保存在项目 Migrations 目录，编译和发布时保留目录结构复制。 -->
+		<None Update="Migrations\**\*.migration.json;Migrations\**\*.sql" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<Compile Remove="Migrations\**\*.cs;checks\**\*.cs" />
+	</ItemGroup>
+</Project>

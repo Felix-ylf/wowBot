@@ -1,5 +1,3 @@
-using Prism.Events;
-
-namespace WowBot.Events;
+namespace cn.felix.wowBot.client.Events;
 
 public sealed class NavigateEvent : PubSubEvent<int>;

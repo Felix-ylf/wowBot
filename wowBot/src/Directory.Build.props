@@ -1,0 +1,12 @@
+<Project>
+	<PropertyGroup>
+		<SharedDll>$(MSBuildThisFileDirectory)SharedDll</SharedDll>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+		<InformationalVersion>610.49.6.1551</InformationalVersion>
+		<FileVersion>610.49.6.1551</FileVersion>
+		<AssemblyVersion>610.49.6.1551</AssemblyVersion>
+		<Version>610.49.6.1551</Version>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+</Project>

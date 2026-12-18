@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace WowBot.Services;
+namespace cn.felix.wowBot.client.Services;
 
 /// <summary>模拟键盘输入（SendInput）。</summary>
 public static class InputService

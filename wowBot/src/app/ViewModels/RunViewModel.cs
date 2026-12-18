@@ -1,10 +1,10 @@
 using Prism.Commands;
 using Prism.Mvvm;
 using Prism.Events;
-using WowBot.Events;
-using WowBot.Services;
+using cn.felix.wowBot.client.Events;
+using cn.felix.wowBot.client.Services;
 
-namespace WowBot.ViewModels;
+namespace cn.felix.wowBot.client.ViewModels;
 
 public sealed class RunViewModel : BindableBase
 {

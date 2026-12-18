@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
-using WowBot.Models;
-using WowBot.Services.Audio;
+using cn.felix.wowBot.client.Models;
+using cn.felix.wowBot.client.Services.Audio;
 
-namespace WowBot.Services;
+namespace cn.felix.wowBot.client.Services;
 
 /// <summary>
 /// 钓鱼主循环：按键抛竿 → 立即监听咬钩声 → 按互动键收杆 → 再来一次。

@@ -4,7 +4,7 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Extensions.Logging;
 
-namespace WowBot.Logging;
+namespace cn.felix.wowBot.client.Logging;
 
 /// <summary>Owns the Serilog pipeline; disposed after services to drain pending file writes.</summary>
 public sealed class AppLogging : IDisposable

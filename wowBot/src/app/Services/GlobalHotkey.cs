@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 
-namespace WowBot.Services;
+namespace cn.felix.wowBot.client.Services;
 
 /// <summary>全局热键（默认 F8 启动 / F9 停止）。</summary>
 public sealed class GlobalHotkey : IDisposable

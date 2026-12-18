@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace WowBot.Services;
+namespace cn.felix.wowBot.client.Services;
 
 internal static class NativeMethods
 {
