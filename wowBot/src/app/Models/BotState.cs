@@ -1,4 +1,4 @@
-namespace cn.felix.wowBot.client.Models;
+namespace cn.felix.wowBot.Client.Models;
 
 /// <summary>钓鱼状态机的状态。</summary>
 public enum BotState

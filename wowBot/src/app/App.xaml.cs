@@ -4,11 +4,11 @@ using Microsoft.Extensions.Logging;
 using Prism.DryIoc;
 using Prism.Ioc;
 using Prism.Modularity;
-using cn.felix.wowBot.client.Modules;
-using cn.felix.wowBot.client.Logging;
-using cn.felix.wowBot.client.Services;
+using cn.felix.wowBot.Client.Modules;
+using cn.felix.wowBot.Client.Logging;
+using cn.felix.wowBot.Client.Services;
 
-namespace cn.felix.wowBot.client;
+namespace cn.felix.wowBot.Client;
 
 public partial class App : PrismApplication
 {

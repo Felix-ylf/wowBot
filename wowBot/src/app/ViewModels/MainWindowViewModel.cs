@@ -4,12 +4,12 @@ using Prism.Commands;
 using Prism.Events;
 using Prism.Mvvm;
 using Prism.Navigation.Regions;
-using cn.felix.wowBot.client.Events;
-using cn.felix.wowBot.client.Navigation;
-using cn.felix.wowBot.client.Services;
-using cn.felix.wowBot.client.Presentation;
+using cn.felix.wowBot.Client.Events;
+using cn.felix.wowBot.Client.Navigation;
+using cn.felix.wowBot.Client.Services;
+using cn.felix.wowBot.Client.Presentation;
 
-namespace cn.felix.wowBot.client.ViewModels;
+namespace cn.felix.wowBot.Client.ViewModels;
 
 public sealed class MainWindowViewModel : BindableBase, IDisposable
 {

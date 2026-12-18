@@ -1,4 +1,4 @@
-namespace cn.felix.wowBot.client.Services.Audio;
+namespace cn.felix.wowBot.Client.Services.Audio;
 
 /// <summary>
 /// 音频特征：512 点 FFT → 24 个对数频段 → dB → 帧内去均值（抵掉音量差异）。

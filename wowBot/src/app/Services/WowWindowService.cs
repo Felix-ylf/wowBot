@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-namespace cn.felix.wowBot.client.Services;
+namespace cn.felix.wowBot.Client.Services;
 
 public sealed record WowWindow(IntPtr Handle, string Title, int ClientX, int ClientY, int ClientWidth, int ClientHeight)
 {

@@ -1,6 +1,6 @@
 using NAudio.Wave;
 
-namespace cn.felix.wowBot.client.Services.Audio;
+namespace cn.felix.wowBot.Client.Services.Audio;
 
 /// <summary>
 /// WASAPI Loopback 采集：抓系统正在播放的声音（游戏输出到扬声器/耳机的混音流），

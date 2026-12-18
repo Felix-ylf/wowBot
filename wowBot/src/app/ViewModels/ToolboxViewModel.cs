@@ -1,8 +1,8 @@
 using Prism.Commands;
 using Prism.Events;
-using cn.felix.wowBot.client.Events;
+using cn.felix.wowBot.Client.Events;
 
-namespace cn.felix.wowBot.client.ViewModels;
+namespace cn.felix.wowBot.Client.ViewModels;
 
 public sealed class ToolboxViewModel(IEventAggregator events)
 {

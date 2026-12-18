@@ -1,10 +1,10 @@
 using Prism.Ioc;
 using Prism.Modularity;
-using cn.felix.wowBot.client.Navigation;
-using cn.felix.wowBot.client.ViewModels;
-using cn.felix.wowBot.client.Views;
+using cn.felix.wowBot.Client.Navigation;
+using cn.felix.wowBot.Client.ViewModels;
+using cn.felix.wowBot.Client.Views;
 
-namespace cn.felix.wowBot.client.Modules;
+namespace cn.felix.wowBot.Client.Modules;
 
 /// <summary>Registers the fishing workspace. Future features can add their own modules.</summary>
 public sealed class FishingModule : IModule

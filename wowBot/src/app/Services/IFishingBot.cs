@@ -1,6 +1,6 @@
-using cn.felix.wowBot.client.Models;
+using cn.felix.wowBot.Client.Models;
 
-namespace cn.felix.wowBot.client.Services;
+namespace cn.felix.wowBot.Client.Services;
 
 public interface IFishingBot
 {

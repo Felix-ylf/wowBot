@@ -2,10 +2,10 @@ using System.Windows;
 using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
 using Prism.Mvvm;
-using cn.felix.wowBot.client.Models;
-using cn.felix.wowBot.client.Services;
+using cn.felix.wowBot.Client.Models;
+using cn.felix.wowBot.Client.Services;
 
-namespace cn.felix.wowBot.client.Presentation;
+namespace cn.felix.wowBot.Client.Presentation;
 
 public sealed class DisplayPreferences(BotSettings settings, ISettingsStore store) : BindableBase
 {

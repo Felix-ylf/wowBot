@@ -5,7 +5,7 @@ using Serilog.Formatting;
 using Serilog.Formatting.Display;
 using Serilog.Formatting.Json;
 
-namespace cn.felix.wowBot.client.Logging;
+namespace cn.felix.wowBot.Client.Logging;
 
 /// <summary>Readable messages followed by every structured field, including fields used in the message.</summary>
 public sealed class FileLogFormatter : ITextFormatter

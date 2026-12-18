@@ -1,5 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<UserControl x:Class="cn.felix.wowBot.client.Views.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="clr-namespace:cn.felix.wowBot.client.Presentation" Width="560" AutomationProperties.Name="{ui:Loc '设定'}">
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="cn.felix.wowBot.Client.Views.SettingsView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="clr-namespace:cn.felix.wowBot.Client.Presentation" Width="560" AutomationProperties.Name="{ui:Loc '设定'}">
   <Border Style="{StaticResource Panel}" CornerRadius="20" Padding="28" Background="{DynamicResource PanelBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="690">
       <StackPanel>

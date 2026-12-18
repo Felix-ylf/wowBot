@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Windows.Data;
 using System.Windows.Markup;
 
-namespace cn.felix.wowBot.client.Presentation;
+namespace cn.felix.wowBot.Client.Presentation;
 
 /// <summary>Bindings stay live across cached Prism pages and an open preferences dialog.</summary>
 public sealed class UiText : INotifyPropertyChanged

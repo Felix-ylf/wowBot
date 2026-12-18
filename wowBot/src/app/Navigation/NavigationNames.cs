@@ -1,4 +1,4 @@
-namespace cn.felix.wowBot.client.Navigation;
+namespace cn.felix.wowBot.Client.Navigation;
 
 public static class RegionNames
 {

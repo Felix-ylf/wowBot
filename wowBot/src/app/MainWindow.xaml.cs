@@ -3,10 +3,10 @@ using System.Windows.Input;
 using System.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Prism.Commands;
-using cn.felix.wowBot.client.Services;
-using cn.felix.wowBot.client.ViewModels;
+using cn.felix.wowBot.Client.Services;
+using cn.felix.wowBot.Client.ViewModels;
 
-namespace cn.felix.wowBot.client;
+namespace cn.felix.wowBot.Client;
 
 public partial class MainWindow : Window
 {

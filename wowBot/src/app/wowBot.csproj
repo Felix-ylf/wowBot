@@ -10,19 +10,22 @@
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
 		<AssemblyName>wowBot</AssemblyName>
-		<RootNamespace>cn.felix.wowBot.client</RootNamespace>
+		<RootNamespace>cn.felix.wowBot.Client</RootNamespace>
 	</PropertyGroup>
 	<ItemGroup>
 		<EmbeddedResource Include="Configuration\fishing-parameters.json" WithCulture="false" LogicalName="WowBot.Configuration.fishing-parameters.json" />
 		<EmbeddedResource Include="Configuration\autoFishing-bite-sample.wav" WithCulture="false" LogicalName="WowBot.Configuration.autoFishing-bite-sample.wav" />
 		<EmbeddedResource Include="Presentation\Strings.en.json" WithCulture="false" LogicalName="WowBot.Presentation.Strings.en.json" />
+	</ItemGroup>
+	<ItemGroup>
 		<PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
 		<PackageReference Include="NAudio" Version="2.2.1" />
 		<PackageReference Include="Prism.DryIoc" Version="9.0.537" />
-		<PackageReference Include="Serilog" Version="4.4.2" />
-		<PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
-		<PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />
-		<PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+		<PackageReference Include="Serilog" Version="4.4.0" />
+		<PackageReference Include="Serilog.Extensions.Logging" Version="10.0.0" />
+		<PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
 	</ItemGroup>
 	<ItemGroup>
 		<Reference Include="Model">

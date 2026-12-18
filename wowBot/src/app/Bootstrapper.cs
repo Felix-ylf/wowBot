@@ -1,13 +1,13 @@
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
 using Prism.Ioc;
-using cn.felix.wowBot.client.Logging;
-using cn.felix.wowBot.client.Models;
-using cn.felix.wowBot.client.Presentation;
-using cn.felix.wowBot.client.Services;
-using cn.felix.wowBot.client.Services.Audio;
+using cn.felix.wowBot.Client.Logging;
+using cn.felix.wowBot.Client.Models;
+using cn.felix.wowBot.Client.Presentation;
+using cn.felix.wowBot.Client.Services;
+using cn.felix.wowBot.Client.Services.Audio;
 
-namespace cn.felix.wowBot.client;
+namespace cn.felix.wowBot.Client;
 
 /// <summary>Application registrations shared by the shell and integration checks.</summary>
 public static class Bootstrapper
