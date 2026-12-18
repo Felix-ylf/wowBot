@@ -5,3 +5,4 @@
 /wowBot/.vs/wowBot.slnx
 /wowBot/src/app/obj
 /wowBot/src/app/wowBot.csproj.user
+/wowBot/src/app/bin/x64/Debug/net10.0-windows
