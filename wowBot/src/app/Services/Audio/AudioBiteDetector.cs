@@ -50,7 +50,7 @@ public sealed class AudioBiteDetector : IAudioBiteDetector
     public AudioBiteDetector(ILogger<AudioBiteDetector> logger)
     {
         _logger = logger;
-        SamplePath = Path.Combine(AppPaths.Root, "autoFishing-bite-sample.wav");
+        SamplePath = AppPaths.FishingSampleFile;
     }
 
     public string SamplePath { get; }

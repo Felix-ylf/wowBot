@@ -284,7 +284,7 @@ public sealed class BotSession : BindableBase, IDisposable
         if (_disposed || _bot.IsRunning) return;
         Settings.ApplyFishingParameters(_settingsStore.LoadFishingDefaults());
         _settingsStore.Save(Settings);
-        _logger.LogInformation("钓鱼参数已初始化并保存：{SettingsPath}", AppPaths.SettingsFile);
+        _logger.LogInformation("钓鱼参数已初始化并保存：{SettingsPath}", AppPaths.FishingSettingsFile);
         Notify("钓鱼参数已初始化");
     }
 

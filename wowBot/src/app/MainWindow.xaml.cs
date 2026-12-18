@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Input;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using Microsoft.Extensions.Logging;
 using Prism.Commands;
 using cn.felix.wowBot.Client.Services;
@@ -14,6 +16,7 @@ public partial class MainWindow : Window
     private readonly IWindowHotkeyService _hotkeys;
     private readonly ILogger<MainWindow> _logger;
     private bool _hotkeysAttached;
+    private HwndSource? _windowSource;
 
     public MainWindow(MainWindowViewModel viewModel, IWindowHotkeyService hotkeys, ILogger<MainWindow> logger)
     {
@@ -25,6 +28,35 @@ public partial class MainWindow : Window
         Loaded += OnLoaded;
         Closed += OnClosed;
         _viewModel.PropertyChanged += OnViewModelChanged;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _windowSource = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+        _windowSource?.AddHook(WindowProc);
+    }
+
+    private static IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int wmGetMinMaxInfo = 0x0024;
+        const uint monitorDefaultToNearest = 2;
+        if (message != wmGetMinMaxInfo) return IntPtr.Zero;
+
+        var monitor = NativeMethods.MonitorFromWindow(hwnd, monitorDefaultToNearest);
+        var info = new NativeMethods.MONITORINFO { Size = Marshal.SizeOf<NativeMethods.MONITORINFO>() };
+        if (!NativeMethods.GetMonitorInfo(monitor, ref info)) return IntPtr.Zero;
+
+        // A borderless window must maximize to the monitor's work area, not behind
+        // the taskbar. These coordinates are native pixels, including on mixed-DPI monitors.
+        var bounds = Marshal.PtrToStructure<NativeMethods.MINMAXINFO>(lParam);
+        bounds.MaxPosition.X = info.Work.Left - info.Monitor.Left;
+        bounds.MaxPosition.Y = info.Work.Top - info.Monitor.Top;
+        bounds.MaxSize.X = info.Work.Right - info.Work.Left;
+        bounds.MaxSize.Y = info.Work.Bottom - info.Work.Top;
+        Marshal.StructureToPtr(bounds, lParam, false);
+        handled = true;
+        return IntPtr.Zero;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -51,6 +83,8 @@ public partial class MainWindow : Window
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        _windowSource?.RemoveHook(WindowProc);
+        _windowSource = null;
         _viewModel.PropertyChanged -= OnViewModelChanged;
         _hotkeys.Dispose();
         _viewModel.Dispose();

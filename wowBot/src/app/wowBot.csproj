@@ -35,11 +35,11 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Reference Include="Model">
-			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Model.dll</HintPath>
+			<HintPath>$(SharedDll)\$(Configuration)\net10.0\Model.dll</HintPath>
 			<Private>true</Private>
 		</Reference>
 		<Reference Include="Helper">
-			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Helper.dll</HintPath>
+			<HintPath>$(SharedDll)\$(Configuration)\net10.0\Helper.dll</HintPath>
 			<Private>true</Private>
 		</Reference>
 	</ItemGroup>

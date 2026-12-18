@@ -14,6 +14,22 @@ public static class AppPaths
 
     public static string SettingsFile => Path.Combine(Root, "settings.json");
 
+    public static string FishingDirectory => GetModuleDirectory("AutoFishing");
+    public static string FishingSettingsFile => Path.Combine(FishingDirectory, "settings.json");
+    public static string FishingSampleFile => Path.Combine(FishingDirectory, "autoFishing-bite-sample.wav");
+
+    /// <summary>每个模块使用稳定的目录名，避免随界面语言变化。</summary>
+    public static string GetModuleDirectory(string moduleName)
+    {
+        if (string.IsNullOrWhiteSpace(moduleName) || moduleName is "." or ".."
+            || moduleName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            throw new ArgumentException("模块名必须是有效的单级目录名。", nameof(moduleName));
+
+        var directory = Path.Combine(Root, moduleName);
+        Directory.CreateDirectory(directory);
+        return directory;
+    }
+
     private static string EnsureRoot()
     {
         var dir = Path.Combine(
@@ -43,34 +59,45 @@ public sealed class SettingsStore : ISettingsStore
         WriteIndented = true
     };
 
+    private static readonly string[] GlobalProperties =
+    [nameof(BotSettings.DisplayLanguage), nameof(BotSettings.DisplayTheme)];
+
+    private static readonly string[] FishingProperties =
+    [nameof(BotSettings.CastKey), nameof(BotSettings.InteractKey),
+        nameof(BotSettings.AudioMatchThreshold), nameof(BotSettings.BiteTimeoutSeconds), nameof(BotSettings.MaxFish)];
+
     public BotSettings Load()
     {
         var settingsNode = JsonSerializer.SerializeToNode(new BotSettings(), Options)!.AsObject();
         ApplyFishingDefaults(settingsNode, LoadFishingDefaults());
+        LoadScope(settingsNode, AppPaths.SettingsFile, GlobalProperties);
+        LoadScope(settingsNode, AppPaths.FishingSettingsFile, FishingProperties);
+        return JsonSerializer.Deserialize<BotSettings>(settingsNode.ToJsonString(), Options) ?? new BotSettings();
+    }
+
+    private void LoadScope(JsonObject settingsNode, string file, string[] properties)
+    {
         try
         {
-            var file = AppPaths.SettingsFile;
             if (File.Exists(file))
             {
-                if (JsonNode.Parse(File.ReadAllText(file)) is JsonObject persisted)
-                {
-                    foreach (var (key, value) in persisted)
-                        settingsNode[key] = value?.DeepClone();
-                    var settings = JsonSerializer.Deserialize<BotSettings>(settingsNode.ToJsonString(), Options);
-                    if (settings is not null)
-                    {
-                        _logger.LogDebug("已读取配置 {SettingsPath}", file);
-                        return settings;
-                    }
-                }
+                var persisted = JsonNode.Parse(File.ReadAllText(file)) as JsonObject
+                    ?? throw new InvalidDataException("配置必须是 JSON 对象。");
+                var candidate = settingsNode.DeepClone().AsObject();
+                foreach (var key in properties)
+                    if (persisted.TryGetPropertyValue(key, out var value))
+                        candidate[key] = value?.DeepClone();
+                // 验证整个作用域后再应用，损坏的模块配置不会影响全局设置。
+                _ = JsonSerializer.Deserialize<BotSettings>(candidate.ToJsonString(), Options);
+                foreach (var key in properties)
+                    settingsNode[key] = candidate[key]?.DeepClone();
+                _logger.LogDebug("已读取配置 {SettingsPath}", file);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "读取配置失败，将使用默认设置：{SettingsPath}", AppPaths.SettingsFile);
+            _logger.LogWarning(ex, "读取配置失败，将使用默认设置：{SettingsPath}", file);
         }
-
-        return JsonSerializer.Deserialize<BotSettings>(settingsNode.ToJsonString(), Options) ?? new BotSettings();
     }
 
     public FishingParameterDefaults LoadFishingDefaults()
@@ -96,14 +123,24 @@ public sealed class SettingsStore : ISettingsStore
 
     public void Save(BotSettings settings)
     {
+        var node = JsonSerializer.SerializeToNode(settings, Options)!.AsObject();
+        SaveScope(node, AppPaths.SettingsFile, GlobalProperties);
+        SaveScope(node, AppPaths.FishingSettingsFile, FishingProperties);
+    }
+
+    private void SaveScope(JsonObject settings, string file, string[] properties)
+    {
         try
         {
-            File.WriteAllText(AppPaths.SettingsFile, JsonSerializer.Serialize(settings, Options));
-            _logger.LogDebug("配置已写入 {SettingsPath}", AppPaths.SettingsFile);
+            var scoped = new JsonObject();
+            foreach (var key in properties)
+                scoped[key] = settings[key]?.DeepClone();
+            File.WriteAllText(file, scoped.ToJsonString(Options));
+            _logger.LogDebug("配置已写入 {SettingsPath}", file);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "保存配置失败：{SettingsPath}", AppPaths.SettingsFile);
+            _logger.LogWarning(ex, "保存配置失败：{SettingsPath}", file);
         }
     }
 }

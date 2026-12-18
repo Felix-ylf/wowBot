@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace cn.felix.wowBot.Client.Models;
 
-/// <summary>机器人配置，直接与界面双向绑定，并持久化为 %AppData%\wowBot\settings.json。</summary>
+/// <summary>界面绑定配置；语言和主题保存到根目录 settings.json，钓鱼参数保存到 AutoFishing/settings.json。</summary>
 public sealed class BotSettings : INotifyPropertyChanged
 {
     private string _castKey = "1";
