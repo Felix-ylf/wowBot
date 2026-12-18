@@ -27,6 +27,12 @@
     <Border Grid.Row="2" Style="{StaticResource Panel}" CornerRadius="20" Padding="28" Background="{DynamicResource PanelBrush}">
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
+        <TextBlock Text="{ui:Loc '服务器 API 地址'}" FontWeight="SemiBold" />
+        <TextBlock Text="{ui:Loc '填写服务器根地址，登录和登出接口会自动拼接。'}" Style="{StaticResource CaptionText}" Margin="0,6,0,10" />
+        <DockPanel LastChildFill="True">
+          <Button DockPanel.Dock="Right" Content="{ui:Loc '保存地址'}" Command="{Binding SaveServerApiCommand}" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" />
+          <TextBox Text="{Binding Session.Settings.ServerApiBaseUrl, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="10,8" AutomationProperties.Name="{ui:Loc '服务器 API 地址'}" />
+        </DockPanel>
         <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="0,22,0,22" />
         <Grid>
           <TextBlock Text="{ui:Loc '界面语言'}" FontWeight="SemiBold" />

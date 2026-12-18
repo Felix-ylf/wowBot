@@ -96,7 +96,7 @@ public sealed class FishingBot : IFishingBot
             {
                 if (!WowWindowService.TryFind(out var window))
                 {
-                    _logger.LogWarning("没找到《魔兽世界》窗口，已停止");
+                    _logger.LogWarning("没找到 WoW 无限版本客户端窗口，已停止");
                     SetState(BotState.Error);
                     return;
                 }

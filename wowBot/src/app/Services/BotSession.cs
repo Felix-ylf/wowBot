@@ -168,7 +168,7 @@ public sealed class BotSession : BindableBase, IDisposable
         }
         if (!WowWindowService.TryFind(out var window))
         {
-            _logger.LogWarning("没找到《魔兽世界》窗口，请先启动游戏并进入游戏画面");
+            _logger.LogWarning("没找到 WoW 无限版本客户端窗口，请先启动游戏并进入游戏画面");
             Notify("未找到游戏窗口，请先启动游戏");
             return;
         }

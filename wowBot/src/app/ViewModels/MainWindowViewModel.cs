@@ -8,6 +8,8 @@ using cn.felix.wowBot.Client.Events;
 using cn.felix.wowBot.Client.Navigation;
 using cn.felix.wowBot.Client.Services;
 using cn.felix.wowBot.Client.Presentation;
+using cn.felix.wowBot.Client.Views;
+using System.Windows;
 
 namespace cn.felix.wowBot.Client.ViewModels;
 
@@ -20,6 +22,9 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     private bool _initialized;
     private int _selectedPageIndex = 2;
     private int _pageBeforeSettings = 2;
+    private readonly AuthenticationClient _authentication = new();
+    private string? _loggedInUserName;
+    private string? _authenticatedApiBaseUrl;
 
     public MainWindowViewModel(BotSession session, IRegionManager regions, IEventAggregator events,
         ILogger<MainWindowViewModel> logger, DisplayPreferences preferences)
@@ -51,6 +56,13 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
             .ObservesProperty(() => SelectedPageIndex);
         SetLanguageCommand = new DelegateCommand<string>(preferences.SetLanguage);
         SetThemeCommand = new DelegateCommand<string>(preferences.SetTheme);
+        LoginCommand = new DelegateCommand(async () => await LoginAsync(), () => !IsLoggedIn);
+        LogoutCommand = new DelegateCommand(async () => await LogoutAsync(), () => IsLoggedIn);
+        SaveServerApiCommand = new DelegateCommand(() =>
+        {
+            preferences.SaveServerApiBaseUrl(session.Settings.ServerApiBaseUrl);
+            Notifications.Enqueue("服务器 API 地址已保存");
+        });
     }
 
     public BotSession Session { get; }
@@ -67,6 +79,49 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     public DelegateCommand CloseSettingsCommand { get; }
     public DelegateCommand<string> SetLanguageCommand { get; }
     public DelegateCommand<string> SetThemeCommand { get; }
+    public DelegateCommand LoginCommand { get; }
+    public DelegateCommand LogoutCommand { get; }
+    public DelegateCommand SaveServerApiCommand { get; }
+    public string? LoggedInUserName
+    {
+        get => _loggedInUserName;
+        private set
+        {
+            if (!SetProperty(ref _loggedInUserName, value)) return;
+            RaisePropertyChanged(nameof(IsLoggedIn));
+            RaisePropertyChanged(nameof(IsLoggedOut));
+        }
+    }
+    public bool IsLoggedIn => !string.IsNullOrEmpty(LoggedInUserName);
+    public bool IsLoggedOut => !IsLoggedIn;
+
+    private Task LoginAsync()
+    {
+        var dialog = new LoginWindow(_authentication, Session.Settings.ServerApiBaseUrl)
+        { Owner = Application.Current.MainWindow };
+        if (dialog.ShowDialog() == true)
+        {
+            _authenticatedApiBaseUrl = Session.Settings.ServerApiBaseUrl;
+            LoggedInUserName = dialog.UserName;
+        }
+        LoginCommand.RaiseCanExecuteChanged();
+        LogoutCommand.RaiseCanExecuteChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task LogoutAsync()
+    {
+        try
+        {
+            await _authentication.LogoutAsync(_authenticatedApiBaseUrl ?? Session.Settings.ServerApiBaseUrl);
+            LoggedInUserName = null;
+            _authenticatedApiBaseUrl = null;
+            Notifications.Enqueue("已登出");
+        }
+        catch (Exception ex) { Notifications.Enqueue(ex.Message); }
+        LoginCommand.RaiseCanExecuteChanged();
+        LogoutCommand.RaiseCanExecuteChanged();
+    }
     private bool _isFishingModuleActive;
     public bool IsFishingModuleActive
     {
@@ -143,5 +198,6 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         _notificationSubscription.Dispose();
         _navigationSubscription.Dispose();
         Notifications.Dispose();
+        _authentication.Dispose();
     }
 }

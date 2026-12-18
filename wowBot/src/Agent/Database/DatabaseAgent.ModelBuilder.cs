@@ -9,6 +9,7 @@ public static partial class DatabaseAgentModelBuilder
 {
     public static ModelBuilder ApplyConfigurations(this ModelBuilder modelBuilder)
     {
+        ConfigureAuctions(modelBuilder);
         ConfigureUser(modelBuilder.Entity<User>());
         ConfigureAuthSession(modelBuilder.Entity<AuthSession>());
 

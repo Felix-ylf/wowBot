@@ -10,16 +10,12 @@ public sealed record WowWindow(IntPtr Handle, string Title, int ClientX, int Cli
     public int CenterY => ClientY + ClientHeight / 2;
 }
 
-/// <summary>定位《魔兽世界》游戏窗口（正式服 / 怀旧服 / 经典旧世）。</summary>
+/// <summary>定位 WoW 无限版本客户端窗口；不提供其他版本的兼容检测。</summary>
 public static class WowWindowService
 {
     private static readonly string[] ProcessNames =
     [
-        "Wow",
-        "WowClassic",
-        "WowClassicT",
-        "WowT",
-        "WowB"
+        "Wow"
     ];
 
     public static bool TryFind(out WowWindow window)

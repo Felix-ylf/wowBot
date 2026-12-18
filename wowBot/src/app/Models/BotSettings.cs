@@ -17,6 +17,13 @@ public sealed class BotSettings : INotifyPropertyChanged
     private int _maxFish;
     private string _displayLanguage = "zh";
     private string _displayTheme = "dark";
+    private string _serverApiBaseUrl = "";
+
+    public string ServerApiBaseUrl
+    {
+        get => _serverApiBaseUrl;
+        set => Set(ref _serverApiBaseUrl, value?.Trim().TrimEnd('/') ?? "");
+    }
 
     public string DisplayLanguage
     {

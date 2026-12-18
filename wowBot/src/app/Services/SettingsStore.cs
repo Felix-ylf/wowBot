@@ -60,7 +60,7 @@ public sealed class SettingsStore : ISettingsStore
     };
 
     private static readonly string[] GlobalProperties =
-    [nameof(BotSettings.DisplayLanguage), nameof(BotSettings.DisplayTheme)];
+    [nameof(BotSettings.DisplayLanguage), nameof(BotSettings.DisplayTheme), nameof(BotSettings.ServerApiBaseUrl)];
 
     private static readonly string[] FishingProperties =
     [nameof(BotSettings.StartHotkey), nameof(BotSettings.StopHotkey), nameof(BotSettings.RecordHotkey),
