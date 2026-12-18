@@ -1,5 +1,5 @@
 using System.Windows.Controls;
-namespace WowBot.Views;
+namespace cn.felix.wowBot.client.Views;
 public partial class SettingsView : UserControl
 {
     public SettingsView() => InitializeComponent();

@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace WowBot.Views;
+namespace cn.felix.wowBot.client.Views;
 
 public partial class AudioView : UserControl
 {
