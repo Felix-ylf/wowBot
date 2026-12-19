@@ -16,6 +16,7 @@ public sealed class AuctionImportsController(AuctionImportService importer, ILog
     {
         if (!long.TryParse(User.FindFirstValue("sub"), out var userId)) return Unauthorized();
         try { return Ok(await importer.ImportAsync(request, userId, ct)); }
+        catch (OverflowException) { return BadRequest(new { error = "汇总数量超出支持范围。" }); }
         catch (ValidationException ex) { return BadRequest(new { error = ex.Message }); }
         catch (AuctionImportConflictException ex) { return Conflict(new { error = ex.Message }); }
         catch (DbUpdateException ex)

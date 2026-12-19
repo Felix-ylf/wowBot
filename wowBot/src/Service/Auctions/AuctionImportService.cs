@@ -21,13 +21,19 @@ public sealed class AuctionImportService(DatabaseAgent database)
         request.Validate();
         var export = request.Export;
         var region = request.Region;
-        var raw = CanonicalJson(request);
+        var payload = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(request, new JsonSerializerOptions(JsonSerializerDefaults.Web)))!;
+        if (export.SchemaVersion == 1)
+            foreach (var row in payload["export"]!["listings"]!.AsArray())
+                foreach (var key in new[] { "priceCopper", "priceQuantity", "sourceListingCount", "unitPriceCopper" }) row!.AsObject().Remove(key);
+        if (export.SchemaVersion == 2)
+            foreach (var row in payload["export"]!["listings"]!.AsArray()) row!.AsObject().Remove("unitPriceCopper");
+        var raw = CanonicalJson(payload);
         var hash = Hash(raw);
         var sourceKey = "addon://auctionatordt/" + Hash(region + ":" + export.ScanId);
+        var levels = AuctionPriceAggregation.Aggregate(export);
         var ns = $"addon-forever-{region}-{export.Locale}";
         var captured = DateTimeOffset.FromUnixTimeSeconds(export.CapturedAt).UtcDateTime;
         // Serializable protects the duplicate check and all upserts across concurrent requests.
-        //await using var transaction = await database.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var existing = await database.TAuctionSnapshot.SingleOrDefaultAsync(x => x.RequestUrl == sourceKey, ct);
         if (existing is not null)
         {
@@ -73,9 +79,11 @@ public sealed class AuctionImportService(DatabaseAgent database)
             RequestUrl = sourceKey,
             FetchedAtUtc = captured,
             Status = AuctionCollectionStatus.Partial,
-            ListingCount = export.Listings.Count,
+            ListingCount = levels.Count,
             ContentHash = hash,
-            RawJson = raw,
+            // Keep only scan metadata in the snapshot. ContentHash still covers
+            // the original export so duplicate-import detection remains exact.
+            RawJson = CanonicalJson(new { export.ScanId, export.SourceCount, export.SkippedCount, PriceLevelCount = levels.Count }),
             ErrorMessage = batch.ErrorMessage
         });
         await database.SaveChangesAsync(ct);
@@ -83,7 +91,7 @@ public sealed class AuctionImportService(DatabaseAgent database)
         var items = new Dictionary<long, AuctionItem>();
         var variants = new Dictionary<string, AuctionItemVariant>();
         // Bounded IN queries avoid one database query for every listing.
-        foreach (var ids in export.Listings.Select(x => x.ItemId).Distinct().Chunk(500))
+        foreach (var ids in levels.Select(x => x.ItemId).Distinct().Chunk(500))
         {
             foreach (var item in await database.TAuctionItem.Where(x => x.Region == region && x.StaticNamespace == ns
                 && x.Locale == export.Locale && ids.Contains(x.ApiItemId)).ToListAsync(ct)) items[item.ApiItemId] = item;
@@ -91,10 +99,8 @@ public sealed class AuctionImportService(DatabaseAgent database)
                 && ids.Contains(x.ApiItemId)).ToListAsync(ct)) variants[variant.VariantHash] = variant;
         }
 
-        int x = 0;
-
-        var rowVariants = new List<AuctionItemVariant>(export.Listings.Count);
-        foreach (var row in export.Listings)
+        var rowVariants = new List<AuctionItemVariant>(levels.Count);
+        foreach (var row in levels)
         {
             if (!items.TryGetValue(row.ItemId, out var item))
                 items[row.ItemId] = item = Create(new AuctionItem { Region = region, StaticNamespace = ns, Locale = export.Locale, ApiItemId = row.ItemId });
@@ -105,7 +111,7 @@ public sealed class AuctionImportService(DatabaseAgent database)
                 item.ClassId = row.ClassId ?? item.ClassId; item.SubclassId = row.SubclassId ?? item.SubclassId;
                 item.ItemLevel = row.ItemLevel ?? item.ItemLevel; item.RequiredLevel = row.RequiredLevel ?? item.RequiredLevel;
                 item.VendorSellPriceCopper = row.VendorSellPriceCopper ?? item.VendorSellPriceCopper;
-                item.ResolvedAtUtc = captured; item.RawJson = CanonicalJson(row);
+                item.ResolvedAtUtc = captured; item.RawJson = null;
                 item.UpdatedAtUtc = DateTime.UtcNow; item.UpdatedByUserId = userId; item.Version = Guid.NewGuid();
             }
             var itemString = Regex.Match(row.ItemLink, @"\|H(item:[^|]*)\|h").Groups[1].Value;
@@ -121,38 +127,21 @@ public sealed class AuctionImportService(DatabaseAgent database)
                     RawItemJson = rawItem
                 });
             rowVariants.Add(variant);
-
-            if ((x + 1) % 10000 == 0)
-            {
-                await database.SaveChangesAsync(ct);
-                foreach (var entry in database.ChangeTracker.Entries<AuctionItem>().ToList()) entry.State = EntityState.Detached;
-            }
-
-            x++;
         }
         await database.SaveChangesAsync(ct);
-        for (var i = 0; i < export.Listings.Count; i++)
+        for (var i = 0; i < levels.Count; i++)
         {
-            var row = export.Listings[i];
+            var row = levels[i];
             Create(new AuctionListing
             {
                 SnapshotId = snapshot.Id,
                 VariantId = rowVariants[i].Id,
-                ApiAuctionId = -row.SourceIndex,
                 Quantity = row.Quantity,
-                BidCopper = row.BidCopper,
-                BuyoutCopper = row.BuyoutCopper,
-                TimeLeft = row.TimeLeft
+                UnitPriceCopper = row.UnitPriceCopper
             });
-            if ((i + 1) % 10000 == 0)
-            {
-                await database.SaveChangesAsync(ct);
-                foreach (var entry in database.ChangeTracker.Entries<AuctionListing>().ToList()) entry.State = EntityState.Detached;
-            }
         }
         await database.SaveChangesAsync(ct);
-        //await transaction.CommitAsync(ct);
-        return new(batch.Id, snapshot.Id, export.Listings.Count, false);
+        return new(batch.Id, snapshot.Id, levels.Count, false);
     }
 
     private static string Hash(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));

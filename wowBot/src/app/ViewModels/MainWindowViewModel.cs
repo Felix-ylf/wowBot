@@ -141,7 +141,7 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         get => _selectedPageIndex;
         set
         {
-            if (value is < 0 or > 4) return;
+            if (value is < 0 or > 5) return;
             var previous = _selectedPageIndex;
             if (SetProperty(ref _selectedPageIndex, value))
             {
@@ -166,7 +166,7 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
             IsFishingModuleActive = false;
             return;
         }
-        var page = index switch { 0 => PageNames.Run, 1 => PageNames.Audio, 3 => PageNames.Auctions, _ => PageNames.Toolbox };
+        var page = index switch { 0 => PageNames.Run, 1 => PageNames.Audio, 3 => PageNames.Auctions, 5 => "Products", _ => PageNames.Toolbox };
         _regions.RequestNavigate(RegionNames.MainContent, page, result =>
         {
             if (result.Success)

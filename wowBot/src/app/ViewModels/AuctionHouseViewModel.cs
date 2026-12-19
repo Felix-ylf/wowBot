@@ -16,7 +16,7 @@ public sealed class AuctionHouseViewModel : BindableBase
     private ListingQuery? _appliedQuery;
     private long? _selectedBatchId;
     private string _searchText = "", _minPrice = "", _maxPrice = "", _minLevel = "", _maxLevel = "", _minQuantity = "", _maxQuantity = "";
-    private string _selectedQuality = "全部品质", _selectedTimeLeft = "全部时限", _statusText = "请选择采集批次和条件，然后点击查询。";
+    private string _selectedQuality = "全部品质", _statusText = "请选择采集批次和条件，然后点击查询。";
     private bool _isLoadingBatches, _isLoadingListings;
     private bool _isQueryPanelOpen;
     private int _page = 1, _totalCount;
@@ -55,7 +55,6 @@ public sealed class AuctionHouseViewModel : BindableBase
     public AuctionImportViewModel Import { get; }
     public ObservableCollection<AuctionListingRow> Listings { get; } = [];
     public string[] Qualities { get; } = ["全部品质", "普通", "优秀", "精良", "史诗", "传说", "神器", "传家宝", "未识别"];
-    public string[] TimeLeftOptions { get; } = ["全部时限", "SHORT", "MEDIUM", "LONG", "VERY_LONG", "0", "1", "2", "3", "4"];
     public int BatchCount => Batches.Count;
     public int SelectedBatchCount => Batches.Count(x => x.IsSelected);
     public string SelectedBatchSummary => SelectedBatchCount == 0 ? "请选择要删除的批次" : $"已选择 {SelectedBatchCount} 个批次";
@@ -114,7 +113,6 @@ public sealed class AuctionHouseViewModel : BindableBase
     public string MinQuantity { get => _minQuantity; set => UpdateFilter(ref _minQuantity, value); }
     public string MaxQuantity { get => _maxQuantity; set => UpdateFilter(ref _maxQuantity, value); }
     public string SelectedQuality { get => _selectedQuality; set => UpdateFilter(ref _selectedQuality, value); }
-    public string SelectedTimeLeft { get => _selectedTimeLeft; set => UpdateFilter(ref _selectedTimeLeft, value); }
 
     private void UpdateFilter(ref string field, string value)
     {
@@ -151,7 +149,7 @@ public sealed class AuctionHouseViewModel : BindableBase
                 foreach (var batch in batches)
                 {
                     var local = DateTime.SpecifyKind(batch.StartedAtUtc, DateTimeKind.Utc).ToLocalTime();
-                    var option = new AuctionBatchOption(batch.Id, $"{local:yyyy-MM-dd HH:mm} · {batch.Region} · {StatusName(batch.Status)} · {batch.ListingCount:N0} 条", batch.ListingCount);
+                    var option = new AuctionBatchOption(batch.Id, $"{local:yyyy-MM-dd HH:mm} · {batch.Region} · {StatusName(batch.Status)} · {batch.ListingCount:N0} 组价格档位", batch.ListingCount);
                     option.PropertyChanged += (_, e) =>
                     {
                         if (e.PropertyName != nameof(AuctionBatchOption.IsSelected)) return;
@@ -212,7 +210,6 @@ public sealed class AuctionHouseViewModel : BindableBase
         AddInt(parameters, "minItemLevel", MinLevel); AddInt(parameters, "maxItemLevel", MaxLevel);
         AddLong(parameters, "minQuantity", MinQuantity); AddLong(parameters, "maxQuantity", MaxQuantity);
         if (TryQualityId(SelectedQuality, out var quality)) parameters.Add($"qualityId={quality}");
-        if (SelectedTimeLeft != "全部时限") Add(parameters, "timeLeft", SelectedTimeLeft);
         return new(batchId, string.Join("&", parameters));
     }
 
@@ -229,10 +226,10 @@ public sealed class AuctionHouseViewModel : BindableBase
             Listings.Clear();
             foreach (var item in result.Items)
                 Listings.Add(new(item.Id, item.Name, item.ItemId, item.QualityId, item.ItemLevel,
-                    item.Context.HasValue ? $"情境 {item.Context}" : "基础款", item.Quantity, item.BuyoutCopper,
-                    item.UnitPriceCopper, item.ComparableUnitPriceCopper, item.TimeLeft, item.House, item.Region, item.FetchedAtUtc));
+                    $"变体 {item.VariantId}", item.Quantity, item.UnitPriceCopper,
+                    item.House, item.Region, item.FetchedAtUtc));
             TotalCount = result.TotalCount;
-            StatusText = $"服务器筛选完成 · {result.TotalCount:N0} 条匹配挂单";
+            StatusText = $"服务器筛选完成 · {result.TotalCount:N0} 组价格档位";
         }
         catch (Exception ex) { if (requestVersion == _requestVersion) { Listings.Clear(); StatusText = ex.Message; } }
         finally { if (requestVersion == _requestVersion) IsLoadingListings = false; }
@@ -256,7 +253,6 @@ public sealed class AuctionHouseViewModel : BindableBase
         SetProperty(ref _minQuantity, string.Empty, nameof(MinQuantity));
         SetProperty(ref _maxQuantity, string.Empty, nameof(MaxQuantity));
         SetProperty(ref _selectedQuality, "全部品质", nameof(SelectedQuality));
-        SetProperty(ref _selectedTimeLeft, "全部时限", nameof(SelectedTimeLeft));
     }
     private static string StatusName(int status) => status switch { 2 => "完整", 3 => "部分完成", 4 => "失败", 1 => "采集中", _ => "待处理" };
 }

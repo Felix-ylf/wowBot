@@ -7,10 +7,10 @@
     <Size y="15"/>
     <Layers>
       <Layer level="ARTWORK">
-        <FontString parentKey="Text" inherits="GameFontHighlight" justifyH="LEFT" text="0%">
-          <Size x="60"/>
+        <FontString parentKey="Text" inherits="GameFontHighlight" justifyH="RIGHT" text="扫描 —   导出 —">
+          <Size x="260"/>
           <Anchors>
-            <Anchor point="LEFT" relativePoint="LEFT" x="35"/>
+            <Anchor point="RIGHT" relativePoint="RIGHT" x="-3"/>
             <Anchor point="TOP" relativeKey="$parent" relativePoint="TOP"/>
           </Anchors>
         </FontString>

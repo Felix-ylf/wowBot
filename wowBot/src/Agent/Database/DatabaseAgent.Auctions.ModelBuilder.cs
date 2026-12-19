@@ -47,8 +47,7 @@ public static partial class DatabaseAgentModelBuilder
         bAuctionHouse.Property(x => x.Name).HasMaxLength(256).IsRequired();
         var bAuctionListing = modelBuilder.Entity<AuctionListing>();
         ConfigureBase(bAuctionListing, "t_AuctionListing");
-        bAuctionListing.Property(x => x.TimeLeft).HasMaxLength(32);
-        bAuctionListing.HasIndex(x => new { x.SnapshotId, x.ApiAuctionId }).IsUnique();
+        bAuctionListing.HasIndex(x => new { x.SnapshotId, x.VariantId, x.UnitPriceCopper }).IsUnique();
         bAuctionItem.HasIndex(x => new { x.Region, x.StaticNamespace, x.ApiItemId, x.Locale }).IsUnique();
         // 查询跨命名空间的物品时先按区域和物品 ID 定位，再按语言取首条。
         // 原唯一索引的 StaticNamespace 在 ApiItemId 前，遇到条件式命名空间筛选只能扫描整个区域。

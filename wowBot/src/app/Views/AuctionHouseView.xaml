@@ -1,22 +1,28 @@
-<UserControl x:Class="cn.felix.wowBot.Client.Views.AuctionHouseView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:views="clr-namespace:cn.felix.wowBot.Client.Views" prism:ViewModelLocator.AutoWireViewModel="True">
+<UserControl x:Class="cn.felix.wowBot.Client.Views.AuctionHouseView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:ui="clr-namespace:cn.felix.wowBot.Client.Presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:views="clr-namespace:cn.felix.wowBot.Client.Views" prism:ViewModelLocator.AutoWireViewModel="True">
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
-    <Grid Margin="0,2,0,20">
-      <StackPanel Orientation="Horizontal">
-        <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
-          <md:PackIcon Kind="Gavel" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
-        </Border>
-        <StackPanel>
-          <TextBlock Text="离线拍卖行" FontSize="24" FontWeight="SemiBold" />
-          <TextBlock Text="按采集批次回看市场挂单，快速定位价格与物品。" Style="{StaticResource CaptionText}" Margin="0,4,0,0" />
-        </StackPanel>
-      </StackPanel>
-    </Grid>
-    <TabControl Grid.Row="1" Grid.RowSpan="2" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+<StackPanel>              <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+                <Button Command="{Binding DataContext.OpenToolboxCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource SecondaryButton}" Height="20" Padding="0">
+                  <TextBlock Text="{ui:Loc '工具库'}" FontSize="10" />
+                </Button>
+                <md:PackIcon Kind="ChevronRight" Width="13" Height="13" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Text="{ui:Loc '离线拍卖行'}" Style="{StaticResource FineText}" />
+              </StackPanel>
+              <Grid Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+                    <md:PackIcon Kind="Gavel" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="{ui:Loc '离线拍卖行'}" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="{ui:Loc '按采集批次分析物品价格与供给量，同物品同单价合并数量。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                  </StackPanel>
+                </StackPanel>
+              </Grid></StackPanel>  <TabControl Grid.Row="1" Grid.RowSpan="2" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
       <TabControl.Resources>
         <Style TargetType="TabItem">
           <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}" />
@@ -84,7 +90,7 @@
               <TextBlock Text="{Binding StatusText}" Style="{StaticResource FineText}" />
               <TextBlock Text="{Binding PageSummary}" Style="{StaticResource FineText}" Margin="0,4,0,0" />
             </StackPanel>
-            <Button x:Name="QueryButton" Grid.Column="1" Command="{Binding ToggleQueryPanelCommand}" Style="{StaticResource PrimaryButton}" Padding="18,9" Content="查询　⌄" />
+            <Button x:Name="QueryButton" Grid.Column="1" Command="{Binding ToggleQueryPanelCommand}" Style="{StaticResource PrimaryButton}" Padding="18,9" Content="筛选查询　⌄" MinHeight="40" />
             <Popup IsOpen="{Binding IsQueryPanelOpen, Mode=TwoWay}" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" PlacementTarget="{Binding ElementName=QueryButton}" Placement="Bottom" HorizontalOffset="0" VerticalOffset="8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
               <Border Width="560" Padding="20" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="12">
                 <StackPanel>
@@ -98,7 +104,6 @@
                       <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding SelectedQuality}" Height="42" Margin="0,0,6,0" Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" />
-                    <ComboBox Grid.Column="1" ItemsSource="{Binding TimeLeftOptions}" SelectedItem="{Binding SelectedTimeLeft}" Height="42" Margin="6,0,0,0" Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" />
                   </Grid>
                   <Grid>
                     <Grid.ColumnDefinitions>
@@ -114,8 +119,8 @@
                     <TextBox Grid.Column="1" Text="{Binding MaxPrice, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最高单价（铜）" Margin="6,0,0,8" />
                     <TextBox Grid.Row="1" Text="{Binding MinLevel, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最低物品等级" Margin="0,0,6,8" />
                     <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MaxLevel, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最高物品等级" Margin="6,0,0,8" />
-                    <TextBox Grid.Row="2" Text="{Binding MinQuantity, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最低堆叠数量" Margin="0,0,6,0" />
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxQuantity, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最高堆叠数量" Margin="6,0,0,0" />
+                    <TextBox Grid.Row="2" Text="{Binding MinQuantity, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最低汇总数量" Margin="0,0,6,0" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxQuantity, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="最高汇总数量" Margin="6,0,0,0" />
                   </Grid>
                   <TextBlock Text="价格输入单位：铜币" Style="{StaticResource FineText}" Margin="0,8,0,0" />
                   <DockPanel Margin="0,16,0,0" LastChildFill="False">
@@ -145,7 +150,6 @@
                 <DataGridTextColumn Header="变体" Binding="{Binding Variant}" Width="85" />
                 <DataGridTextColumn Header="数量" Binding="{Binding Quantity, StringFormat=N0}" Width="80" />
                 <DataGridTextColumn Header="价格" Binding="{Binding DisplayPrice}" Width="1.4*" MinWidth="150" />
-                <DataGridTextColumn Header="时限" Binding="{Binding TimeLeft, TargetNullValue=—}" Width="100" />
                 <DataGridTextColumn Header="拍卖行" Binding="{Binding House}" Width="1.1*" MinWidth="120" />
                 <DataGridTextColumn Header="区域" Binding="{Binding Region}" Width="65" />
               </DataGrid.Columns>
@@ -196,14 +200,14 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
               <Button Command="{Binding RefreshBatchesCommand}" Style="{StaticResource SecondaryButton}" Content="刷新" Margin="0,0,8,0" />
               <Button Command="{Binding SelectAllBatchesCommand}" Style="{StaticResource SecondaryButton}" Content="全选 / 取消全选" Margin="0,0,8,0" />
-              <Button Command="{Binding DeleteBatchesCommand}" Style="{StaticResource PrimaryButton}" Content="删除所选批次" />
+              <Button Command="{Binding DeleteBatchesCommand}" Style="{StaticResource SecondaryButton}" Foreground="#E27878" Content="删除所选批次" />
             </StackPanel>
           </DockPanel>
           <DataGrid Grid.Row="1" ItemsSource="{Binding Batches}" AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeight="46" ColumnHeaderHeight="38" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" AlternatingRowBackground="{DynamicResource InsetBrush}" RowBackground="{DynamicResource PanelBrush}" HorizontalGridLinesBrush="{DynamicResource PanelBorderBrush}">
             <DataGrid.Columns>
               <DataGridCheckBoxColumn Header="选择" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="70" />
               <DataGridTextColumn Header="批次信息" Binding="{Binding Label}" Width="*" IsReadOnly="True" />
-              <DataGridTextColumn Header="挂单数" Binding="{Binding Listings, StringFormat=N0}" Width="130" IsReadOnly="True" />
+              <DataGridTextColumn Header="价格档位数" Binding="{Binding Listings, StringFormat=N0}" Width="130" IsReadOnly="True" />
             </DataGrid.Columns>
           </DataGrid>
         </Grid>

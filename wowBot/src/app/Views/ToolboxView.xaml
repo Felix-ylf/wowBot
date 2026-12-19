@@ -61,23 +61,6 @@
             </Border>
           </DataTemplate></ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Border Style="{StaticResource Panel}" Padding="22,18" Margin="0,8,0,0">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Command="{Binding CalibrateCommand}" Style="{StaticResource SecondaryButton}" Margin="15,0,0,0">
-              <StackPanel Orientation="Horizontal">
-                <md:PackIcon Kind="ArrowRight" Style="{StaticResource ButtonIcon}" />
-                <TextBlock Text="{ui:Loc '查看校准指南'}" Foreground="{DynamicResource SubTextBrush}" />
-              </StackPanel>
-            </Button>
-            <Border Width="35" Height="35" CornerRadius="10" Background="{DynamicResource AccentSurfaceBrush}" Margin="0,0,16,0">
-              <md:PackIcon Kind="Waveform" Width="19" Height="19" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="{ui:Loc '第一次使用？从声音校准开始'}" FontWeight="SemiBold" TextWrapping="Wrap" />
-              <TextBlock Text="{ui:Loc '录制咬钩样本，确认游戏按键，让第一竿顺利开始。'}" Style="{StaticResource FineText}" Margin="0,4,0,0" />
-            </StackPanel>
-          </DockPanel>
-        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

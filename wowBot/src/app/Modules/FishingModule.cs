@@ -11,6 +11,7 @@ public sealed class FishingModule : IModule
 {
     public void RegisterTypes(IContainerRegistry containerRegistry)
     {
+        containerRegistry.RegisterForNavigation<ProductCatalogView, ProductCatalogViewModel>("Products");
         containerRegistry.RegisterForNavigation<ToolboxView, ToolboxViewModel>(PageNames.Toolbox);
         containerRegistry.RegisterForNavigation<RunView, RunViewModel>(PageNames.Run);
         containerRegistry.RegisterForNavigation<AudioView, AudioViewModel>(PageNames.Audio);

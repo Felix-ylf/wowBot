@@ -75,6 +75,7 @@
     <Setter Property="md:ButtonAssist.CornerRadius" Value="8" />
   </Style>
   <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+    <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="16,0" />
     <Setter Property="FontSize" Value="11" />
@@ -83,6 +84,8 @@
     <Setter Property="md:ButtonAssist.CornerRadius" Value="8" />
   </Style>
   <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+    <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="10,0" />
     <Setter Property="FontSize" Value="11" />
@@ -91,6 +94,8 @@
     <Setter Property="md:ButtonAssist.CornerRadius" Value="8" />
   </Style>
   <Style x:Key="StopButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+    <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="Height" Value="40" />
     <Setter Property="Padding" Value="16,0" />
     <Setter Property="FontSize" Value="11" />

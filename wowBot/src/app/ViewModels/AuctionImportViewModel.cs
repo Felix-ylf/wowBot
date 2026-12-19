@@ -99,9 +99,9 @@ public sealed class AuctionImportViewModel : BindableBase
             var path = Path.Combine(DirectoryPath, SelectedFile);
             var realmIfMissing = RealmIfMissing;
             _export = await Task.Run(() => AuctionExportReader.ReadAsync(path, realmIfMissing: realmIfMissing));
-            foreach (var row in _export.Listings.Take(100)) Preview.Add(row);
-            Summary = $"{_export.Realm} · {_export.Faction} · {DateTimeOffset.FromUnixTimeSeconds(_export.CapturedAt).LocalDateTime:yyyy-MM-dd HH:mm:ss} · {_export.Listings.Count:N0} 条挂单 / {_export.Listings.Select(x => x.ItemId).Distinct().Count():N0} 种物品 · 跳过 {_export.SkippedCount} 条";
-            Status = "解析完成，下方预览前 100 条；提交将发送全部已解析挂单。";
+            foreach (var row in AuctionPriceAggregation.Aggregate(_export).Take(100)) Preview.Add(row);
+            Summary = $"{_export.Realm} · {_export.Faction} · {DateTimeOffset.FromUnixTimeSeconds(_export.CapturedAt).LocalDateTime:yyyy-MM-dd HH:mm:ss} · {_export.Listings.Count:N0} 条导出记录 / {_export.Listings.Select(x => x.ItemId).Distinct().Count():N0} 种物品 · 跳过 {_export.SkippedCount} 条";
+            Status = "解析完成，下方预览前 100 条；提交后按同物品同单价汇总入库。";
         }
         catch (Exception ex) { Invalidate(); Status = "读取失败：" + ex.Message; }
         finally { IsBusy = false; SubmitCommand.RaiseCanExecuteChanged(); }
@@ -119,7 +119,7 @@ public sealed class AuctionImportViewModel : BindableBase
             result = await _api.PostAsync<AuctionImportResponse>(_settings.ServerApiBaseUrl, "api/auctions/imports", request);
             Status = result.AlreadyImported
                 ? $"这份扫描已经导入，无需重复写入。批次 {result.BatchId} · {result.ListingCount:N0} 条。"
-                : $"入库成功：批次 {result.BatchId} · {result.ListingCount:N0} 条挂单。可在市场查询页查看。";
+                : $"入库成功：批次 {result.BatchId} · {result.ListingCount:N0} 组价格档位。可在市场查询页查看。";
         }
         catch (OperationCanceledException) { Status = "请求超时，结果尚未确认。可重新提交同一份数据，服务端会防止重复入库。"; }
         catch (Exception ex) { Status = "提交失败：" + ex.Message; }

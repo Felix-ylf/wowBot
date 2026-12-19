@@ -40,6 +40,12 @@ public static class Bootstrapper
             Details = "支持物品、品质、价格、等级、数量和时限筛选。", Icon = "Gavel", NavigationIndex = 3,
             Features = ["采集批次", "组合筛选", "分页查询"]
         });
+         toolCatalog.Register(new ToolDefinition
+        {
+            Name = "商品档案", Category = "MARKET / PRODUCTS", Description = "从已上传拍卖行数据查看商品与商业分析报告。",
+            Details = "按商品变体和拍卖行查看历史价格与供给变化。", Icon = "ChartLine", NavigationIndex = 5,
+            Features = ["商品查询", "价格走势", "供给分析"]
+        });
         registry.RegisterInstance(toolCatalog);
     }
 }

@@ -38,24 +38,27 @@ public sealed class AuctionsController(DatabaseAgent database) : ControllerBase
         if (batches.Count != request.BatchIds.Count)
             return NotFound(new { error = "部分采集批次不存在，未执行删除。" });
 
-        var snapshots = await database.TAuctionSnapshot.Where(x => request.BatchIds.Contains(x.BatchId)).ToListAsync(cancellationToken);
-        var snapshotIds = snapshots.Select(x => x.Id).ToArray();
-        var listings = await database.TAuctionListing.Where(x => snapshotIds.Contains(x.SnapshotId)).ToListAsync(cancellationToken);
-        var variantIds = listings.Select(x => x.VariantId).Distinct().ToArray();
-        var referencedSnapshots = await database.TAuctionSnapshot.Where(x => x.ReusedSnapshotId.HasValue && snapshotIds.Contains(x.ReusedSnapshotId.Value)).ToListAsync(cancellationToken);
-        foreach (var snapshot in referencedSnapshots) snapshot.ReusedSnapshotId = null;
+        var snapshotIds = database.TAuctionSnapshot
+            .Where(x => request.BatchIds.Contains(x.BatchId)).Select(x => x.Id);
+        var listings = database.TAuctionListing.Where(x => snapshotIds.Contains(x.SnapshotId));
+        // Materialize only distinct IDs, rather than tracking every listing.
+        var variantIds = await listings.Select(x => x.VariantId).Distinct().ToListAsync(cancellationToken);
+        await database.TAuctionSnapshot
+            .Where(x => x.ReusedSnapshotId.HasValue && snapshotIds.Contains(x.ReusedSnapshotId.Value))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.ReusedSnapshotId, (long?)null), cancellationToken);
+        await listings.ExecuteDeleteAsync(cancellationToken);
+        await database.TAuctionSnapshot.Where(x => request.BatchIds.Contains(x.BatchId))
+            .ExecuteDeleteAsync(cancellationToken);
+        await database.TAuctionCollectionBatch.Where(x => request.BatchIds.Contains(x.Id))
+            .ExecuteDeleteAsync(cancellationToken);
 
-        database.TAuctionListing.RemoveRange(listings);
-        database.TAuctionSnapshot.RemoveRange(snapshots);
-        database.TAuctionCollectionBatch.RemoveRange(batches);
-        await database.SaveChangesAsync(cancellationToken);
-
-        // Variants are shared by snapshots. Remove only those no remaining listing references.
-        var orphanVariants = await database.TAuctionItemVariant
-            .Where(x => variantIds.Contains(x.Id) && !database.TAuctionListing.Any(l => l.VariantId == x.Id))
-            .ToListAsync(cancellationToken);
-        database.TAuctionItemVariant.RemoveRange(orphanVariants);
-        await database.SaveChangesAsync(cancellationToken);
+        // Preserve shared variants still referenced by remaining listings.
+        foreach (var ids in variantIds.Chunk(500))
+        {
+            await database.TAuctionItemVariant
+                .Where(x => ids.Contains(x.Id) && !database.TAuctionListing.Any(l => l.VariantId == x.Id))
+                .ExecuteDeleteAsync(cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         return NoContent();
     }
@@ -67,12 +70,12 @@ public sealed class AuctionsController(DatabaseAgent database) : ControllerBase
         [FromQuery] long? minUnitPriceCopper, [FromQuery] long? maxUnitPriceCopper,
         [FromQuery] int? minItemLevel, [FromQuery] int? maxItemLevel,
         [FromQuery] long? minQuantity, [FromQuery] long? maxQuantity,
-        [FromQuery] string? timeLeft, [FromQuery] int page = 1, [FromQuery] int pageSize = 100,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 100,
         CancellationToken cancellationToken = default)
     {
         if (pageSize is < 1 or > 200 || page < 1 || page > int.MaxValue / pageSize)
             return BadRequest(new { error = "页码须大于 0，每页条数须为 1 到 200。" });
-        if (search?.Length > 128 || timeLeft?.Length > 32)
+        if (search?.Length > 128)
             return BadRequest(new { error = "搜索词或时限筛选值过长。" });
         if (!await database.TAuctionCollectionBatch.AsNoTracking().AnyAsync(x => x.Id == batchId, cancellationToken))
             return NotFound(new { error = "未找到该拍卖行采集批次。" });
@@ -91,14 +94,13 @@ public sealed class AuctionsController(DatabaseAgent database) : ControllerBase
                                      join house in database.TAuctionHouse on relation.HouseId equals house.Id
                                      where relation.Id == snapshot.RulesetHouseId
                                      select house.Name).FirstOrDefault()
-                    let unitPrice = listing.UnitPriceCopper ?? (listing.Quantity > 0 && listing.BuyoutCopper.HasValue
-                        ? listing.BuyoutCopper / listing.Quantity : null)
+                    let unitPrice = listing.UnitPriceCopper
                     select new
                     {
-                        ListingId = listing.Id, listing.ApiAuctionId, ItemId = variant.ApiItemId,
-                        Name = itemName ?? "", QualityId = quality, ItemLevel = itemLevel, variant.Context,
-                        listing.Quantity, listing.BuyoutCopper, listing.UnitPriceCopper, UnitPrice = unitPrice,
-                        listing.TimeLeft, House = houseName ?? "未知拍卖行", Region = variant.Region, snapshot.FetchedAtUtc
+                        ListingId = listing.Id, ItemId = variant.ApiItemId,
+                        Name = itemName ?? "", QualityId = quality, ItemLevel = itemLevel, VariantId = variant.Id,
+                        listing.Quantity, UnitPrice = unitPrice,
+                        House = houseName ?? "未知拍卖行", Region = variant.Region, snapshot.FetchedAtUtc
                     };
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -116,14 +118,13 @@ public sealed class AuctionsController(DatabaseAgent database) : ControllerBase
         if (maxItemLevel.HasValue) query = query.Where(x => x.ItemLevel <= maxItemLevel.Value);
         if (minQuantity.HasValue) query = query.Where(x => x.Quantity >= minQuantity.Value);
         if (maxQuantity.HasValue) query = query.Where(x => x.Quantity <= maxQuantity.Value);
-        if (!string.IsNullOrWhiteSpace(timeLeft)) query = query.Where(x => x.TimeLeft == timeLeft);
 
         var totalCount = await query.CountAsync(cancellationToken);
         var items = await query.OrderBy(x => x.Name).ThenBy(x => x.UnitPrice).ThenBy(x => x.ListingId)
             .Skip((page - 1) * pageSize).Take(pageSize)
-            .Select(x => new AuctionListingResponse(x.ListingId, x.ApiAuctionId, x.ItemId,
+            .Select(x => new AuctionListingResponse(x.ListingId, x.ItemId,
                 string.IsNullOrEmpty(x.Name) ? $"物品 #{x.ItemId}" : x.Name, x.QualityId, x.ItemLevel,
-                x.Context, x.Quantity, x.BuyoutCopper, x.UnitPriceCopper, x.UnitPrice, x.TimeLeft,
+                x.VariantId, x.Quantity, x.UnitPrice,
                 x.House, x.Region, x.FetchedAtUtc))
             .ToListAsync(cancellationToken);
         return Ok(new AuctionPageResponse<AuctionListingResponse>(items, page, pageSize, totalCount));
