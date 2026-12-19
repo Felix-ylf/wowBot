@@ -29,14 +29,12 @@
         <StackPanel>
         <TextBlock Text="{ui:Loc '服务器 API 地址'}" FontWeight="SemiBold" />
         <TextBlock Text="{ui:Loc '填写服务器根地址，登录和登出接口会自动拼接。'}" Style="{StaticResource CaptionText}" Margin="0,6,0,10" />
-        <DockPanel LastChildFill="True">
-          <Button DockPanel.Dock="Right" Content="{ui:Loc '保存地址'}" Command="{Binding SaveServerApiCommand}" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0" />
-          <TextBox Text="{Binding Session.Settings.ServerApiBaseUrl, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="10,8" AutomationProperties.Name="{ui:Loc '服务器 API 地址'}" />
-        </DockPanel>
+        <TextBox Text="{Binding Preferences.ServerApiBaseUrl, UpdateSourceTrigger=PropertyChanged}" MinHeight="42" Padding="10,8" AutomationProperties.Name="{ui:Loc '服务器 API 地址'}" />
         <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="0,22,0,22" />
         <Grid>
-          <TextBlock Text="{ui:Loc '界面语言'}" FontWeight="SemiBold" />
-          <TextBlock Text="{ui:Loc '即时生效，无需重启。'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <TextBlock TextWrapping="Wrap" Text="{ui:Loc '界面语言'}" FontWeight="SemiBold" />
+          <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{ui:Loc '即时生效，无需重启。'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
         </Grid>
         <TextBlock Text="{ui:Loc '选择你熟悉的语言。'}" Style="{StaticResource CaptionText}" Margin="0,6,0,14" />
         <RadioButton x:Name="ChineseOption" Style="{StaticResource PreferenceOption}" GroupName="Language" Command="{Binding SetLanguageCommand}" CommandParameter="zh" IsChecked="{Binding Preferences.IsChinese, Mode=OneWay}" AutomationProperties.Name="中文" Margin="0,0,0,10">
@@ -63,8 +61,9 @@
         </RadioButton>
         <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="0,22" />
         <Grid>
-          <TextBlock Text="{ui:Loc '颜色主题'}" FontWeight="SemiBold" />
-          <TextBlock Text="{ui:Loc '即时生效，无需重启。'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <TextBlock TextWrapping="Wrap" Text="{ui:Loc '颜色主题'}" FontWeight="SemiBold" />
+          <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{ui:Loc '即时生效，无需重启。'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
         </Grid>
         <TextBlock Text="{ui:Loc '选择明亮或暗色的界面。'}" Style="{StaticResource CaptionText}" Margin="0,6,0,14" />
         <Grid>
@@ -73,7 +72,7 @@
             <ColumnDefinition Width="10" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
-          <RadioButton x:Name="LightOption" Style="{StaticResource PreferenceOption}" Height="110" GroupName="Theme" Command="{Binding SetThemeCommand}" CommandParameter="light" IsChecked="{Binding Preferences.IsLight, Mode=OneWay}" AutomationProperties.Name="{ui:Loc '明亮'}">
+          <RadioButton x:Name="LightOption" Style="{StaticResource PreferenceOption}" Height="Auto" MinHeight="110" GroupName="Theme" Command="{Binding SetThemeCommand}" CommandParameter="light" IsChecked="{Binding Preferences.IsLight, Mode=OneWay}" AutomationProperties.Name="{ui:Loc '明亮'}">
             <StackPanel>
               <Border Width="64" Height="36" Background="#F4F6FC" BorderBrush="#D6DDEC" BorderThickness="1" CornerRadius="5" HorizontalAlignment="Left" Padding="4">
                 <DockPanel>
@@ -88,7 +87,7 @@
               <TextBlock Text="{ui:Loc '柔和浅色，适合日间使用'}" FontSize="9" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" />
             </StackPanel>
           </RadioButton>
-          <RadioButton x:Name="DarkOption" Grid.Column="2" Style="{StaticResource PreferenceOption}" Height="110" GroupName="Theme" Command="{Binding SetThemeCommand}" CommandParameter="dark" IsChecked="{Binding Preferences.IsDark, Mode=OneWay}" AutomationProperties.Name="{ui:Loc '暗色'}">
+          <RadioButton x:Name="DarkOption" Grid.Column="2" Style="{StaticResource PreferenceOption}" Height="Auto" MinHeight="110" GroupName="Theme" Command="{Binding SetThemeCommand}" CommandParameter="dark" IsChecked="{Binding Preferences.IsDark, Mode=OneWay}" AutomationProperties.Name="{ui:Loc '暗色'}">
             <StackPanel>
               <Border Width="64" Height="36" Background="#14161D" BorderBrush="#3C435B" BorderThickness="1" CornerRadius="5" HorizontalAlignment="Left" Padding="4">
                 <DockPanel>

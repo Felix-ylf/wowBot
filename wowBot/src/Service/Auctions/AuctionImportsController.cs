@@ -11,7 +11,7 @@ namespace cn.felix.wowBot.Service.Auctions;
 [ApiController, Authorize, Route("api/auctions/imports")]
 public sealed class AuctionImportsController(AuctionImportService importer, ILogger<AuctionImportsController> logger) : ControllerBase
 {
-    [HttpPost, RequestSizeLimit(64 * 1024 * 1024)]
+    [HttpPost, DisableRequestSizeLimit]
     public async Task<ActionResult<AuctionImportResponse>> Import(AuctionImportRequest request, CancellationToken ct)
     {
         if (!long.TryParse(User.FindFirstValue("sub"), out var userId)) return Unauthorized();

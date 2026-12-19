@@ -27,7 +27,7 @@ public sealed class AuctionImportService(DatabaseAgent database)
         var ns = $"addon-forever-{region}-{export.Locale}";
         var captured = DateTimeOffset.FromUnixTimeSeconds(export.CapturedAt).UtcDateTime;
         // Serializable protects the duplicate check and all upserts across concurrent requests.
-        await using var transaction = await database.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        //await using var transaction = await database.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var existing = await database.TAuctionSnapshot.SingleOrDefaultAsync(x => x.RequestUrl == sourceKey, ct);
         if (existing is not null)
         {
@@ -55,17 +55,28 @@ public sealed class AuctionImportService(DatabaseAgent database)
             ?? Create(new AuctionRulesetHouse { RulesetId = ruleset.Id, HouseId = house.Id });
         var batch = Create(new AuctionCollectionBatch
         {
-            Region = region, StartedAtUtc = captured, CompletedAtUtc = DateTime.UtcNow,
-            Status = AuctionCollectionStatus.Partial, ExpectedSnapshotCount = 1, SuccessfulSnapshotCount = 1,
+            Region = region,
+            StartedAtUtc = captured,
+            CompletedAtUtc = DateTime.UtcNow,
+            Status = AuctionCollectionStatus.Partial,
+            ExpectedSnapshotCount = 1,
+            SuccessfulSnapshotCount = 1,
             ErrorMessage = $"插件扫描结果；无法证明全市场完整性。导出器跳过 {export.SkippedCount} 条。"
         });
         await database.SaveChangesAsync(ct);
         var snapshot = Create(new AuctionSnapshot
         {
-            BatchId = batch.Id, RulesetHouseId = relation.Id, SourceType = AuctionSourceType.Auctions,
-            Namespace = ns, RequestUrl = sourceKey, FetchedAtUtc = captured,
-            Status = AuctionCollectionStatus.Partial, ListingCount = export.Listings.Count,
-            ContentHash = hash, RawJson = raw, ErrorMessage = batch.ErrorMessage
+            BatchId = batch.Id,
+            RulesetHouseId = relation.Id,
+            SourceType = AuctionSourceType.Auctions,
+            Namespace = ns,
+            RequestUrl = sourceKey,
+            FetchedAtUtc = captured,
+            Status = AuctionCollectionStatus.Partial,
+            ListingCount = export.Listings.Count,
+            ContentHash = hash,
+            RawJson = raw,
+            ErrorMessage = batch.ErrorMessage
         });
         await database.SaveChangesAsync(ct);
 
@@ -79,6 +90,9 @@ public sealed class AuctionImportService(DatabaseAgent database)
             foreach (var variant in await database.TAuctionItemVariant.Where(x => x.Region == region && x.GameVersion == GameVersion
                 && ids.Contains(x.ApiItemId)).ToListAsync(ct)) variants[variant.VariantHash] = variant;
         }
+
+        int x = 0;
+
         var rowVariants = new List<AuctionItemVariant>(export.Listings.Count);
         foreach (var row in export.Listings)
         {
@@ -100,10 +114,21 @@ public sealed class AuctionImportService(DatabaseAgent database)
             if (!variants.TryGetValue(variantHash, out var variant))
                 variants[variantHash] = variant = Create(new AuctionItemVariant
                 {
-                    Region = region, GameVersion = GameVersion, ApiItemId = row.ItemId,
-                    VariantHash = variantHash, RawItemJson = rawItem
+                    Region = region,
+                    GameVersion = GameVersion,
+                    ApiItemId = row.ItemId,
+                    VariantHash = variantHash,
+                    RawItemJson = rawItem
                 });
             rowVariants.Add(variant);
+
+            if ((x + 1) % 10000 == 0)
+            {
+                await database.SaveChangesAsync(ct);
+                foreach (var entry in database.ChangeTracker.Entries<AuctionItem>().ToList()) entry.State = EntityState.Detached;
+            }
+
+            x++;
         }
         await database.SaveChangesAsync(ct);
         for (var i = 0; i < export.Listings.Count; i++)
@@ -111,18 +136,22 @@ public sealed class AuctionImportService(DatabaseAgent database)
             var row = export.Listings[i];
             Create(new AuctionListing
             {
-                SnapshotId = snapshot.Id, VariantId = rowVariants[i].Id, ApiAuctionId = -row.SourceIndex,
-                Quantity = row.Quantity, BidCopper = row.BidCopper, BuyoutCopper = row.BuyoutCopper,
+                SnapshotId = snapshot.Id,
+                VariantId = rowVariants[i].Id,
+                ApiAuctionId = -row.SourceIndex,
+                Quantity = row.Quantity,
+                BidCopper = row.BidCopper,
+                BuyoutCopper = row.BuyoutCopper,
                 TimeLeft = row.TimeLeft
             });
-            if ((i + 1) % 1000 == 0)
+            if ((i + 1) % 10000 == 0)
             {
                 await database.SaveChangesAsync(ct);
                 foreach (var entry in database.ChangeTracker.Entries<AuctionListing>().ToList()) entry.State = EntityState.Detached;
             }
         }
         await database.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+        //await transaction.CommitAsync(ct);
         return new(batch.Id, snapshot.Id, export.Listings.Count, false);
     }
 

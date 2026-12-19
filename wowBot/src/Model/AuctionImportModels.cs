@@ -42,8 +42,8 @@ public sealed class AuctionExport
         if (Locale is null || !Regex.IsMatch(Locale, "^[a-z]{2}[A-Z]{2}$")) throw new ValidationException("语言标识无效。");
         if (CapturedAt < 946684800 || CapturedAt > DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeSeconds())
             throw new ValidationException("扫描时间无效，请检查电脑时间或重新扫描。");
-        if (Listings is null || Listings.Count is < 1 or > 100000) throw new ValidationException("单次导入需包含 1 到 100000 条挂单。");
-        if (SkippedCount < 0 || SourceCount < 1 || SourceCount > 200000 || (long)Listings.Count + SkippedCount != SourceCount)
+        if (Listings is null || Listings.Count < 1) throw new ValidationException("导入需包含至少 1 条挂单。");
+        if (SkippedCount < 0 || SourceCount < 1 || (long)Listings.Count + SkippedCount != SourceCount)
             throw new ValidationException("扫描数量与导出内容不一致。");
         var indices = new HashSet<long>();
         foreach (var row in Listings)

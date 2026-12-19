@@ -24,11 +24,12 @@
               </Border>
               <StackPanel>
                 <Grid Margin="0,0,0,14">
-                  <StackPanel Orientation="Horizontal">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <DockPanel>
                     <md:PackIcon Kind="TuneVariant" Style="{StaticResource HeaderIcon}" />
-                    <TextBlock Text="{ui:Loc '钓鱼设置'}" Style="{StaticResource SectionTitle}" />
-                  </StackPanel>
-                  <TextBlock Text="{ui:Loc '本地配置'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                    <TextBlock TextWrapping="Wrap" Text="{ui:Loc '钓鱼设置'}" Style="{StaticResource SectionTitle}" />
+                  </DockPanel>
+                  <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{ui:Loc '本地配置'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
                 </Grid>
                 <StackPanel x:Name="ConfigurationFields" IsEnabled="{Binding Session.IsConfigurationEditable}">
                   <Grid>
@@ -50,15 +51,17 @@
                   </Grid>
                   <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="0,12" />
                   <Grid Margin="0,0,0,10">
-                    <TextBlock Text="{ui:Loc '声音匹配阈值'}" FontSize="11" />
-                    <Border Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="5" Padding="7,2" HorizontalAlignment="Right">
-                      <TextBlock Text="{Binding Session.Settings.AudioMatchThreshold, StringFormat={}{0:F2}}" Foreground="{DynamicResource AccentBrush}" FontSize="11" />
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock TextWrapping="Wrap" Text="{ui:Loc '声音匹配阈值'}" FontSize="11" />
+                    <Border Grid.Column="1" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="5" Padding="7,2" HorizontalAlignment="Right">
+                      <TextBlock TextWrapping="Wrap" Text="{Binding Session.Settings.AudioMatchThreshold, StringFormat={}{0:F2}}" Foreground="{DynamicResource AccentBrush}" FontSize="11" />
                     </Border>
                   </Grid>
                   <Slider x:Name="ThresholdSlider" Minimum="0.3" Maximum="0.9" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding Session.Settings.AudioMatchThreshold}" AutomationProperties.Name="{ui:Loc '声音匹配阈值'}" />
                   <Grid Margin="0,0,0,6">
-                    <TextBlock Text="{ui:Loc '更灵敏'}" Style="{StaticResource FineText}" />
-                    <TextBlock Text="{ui:Loc '更严格'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock TextWrapping="Wrap" Text="{ui:Loc '更灵敏'}" Style="{StaticResource FineText}" />
+                    <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{ui:Loc '更严格'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
                   </Grid>
                   <TextBlock Text="{ui:Loc '漏判时调低，误判时调高。初始化值为 0.50。'}" Style="{StaticResource FineText}" Margin="0,0,0,12" />
                   <Grid>
@@ -112,8 +115,9 @@
           <Border Style="{StaticResource Panel}" Padding="20,16">
             <StackPanel>
               <Grid Margin="0,0,0,8">
-                <TextBlock Text="{ui:Loc '启动准备'}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding Session.ReadyText}" FontSize="10" HorizontalAlignment="Right">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <TextBlock TextWrapping="Wrap" Text="{ui:Loc '启动准备'}" FontWeight="SemiBold" />
+                <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{Binding Session.ReadyText}" FontSize="10" HorizontalAlignment="Right">
                   <TextBlock.Style>
                     <Style TargetType="TextBlock">
                       <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
@@ -200,11 +204,12 @@
                 <RowDefinition Height="*" />
               </Grid.RowDefinitions>
               <Grid Margin="0,0,0,14">
-                <StackPanel Orientation="Horizontal">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <DockPanel>
                   <md:PackIcon Kind="ConsoleLine" Style="{StaticResource HeaderIcon}" />
-                  <TextBlock Text="{ui:Loc '运行监控'}" Style="{StaticResource SectionTitle}" />
-                </StackPanel>
-                <TextBlock Text="{Binding Session.StateText}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                  <TextBlock TextWrapping="Wrap" Text="{ui:Loc '运行监控'}" Style="{StaticResource SectionTitle}" />
+                </DockPanel>
+                <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{Binding Session.StateText}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
               </Grid>
               <Border Grid.Row="1" Background="{DynamicResource InsetBrush}" CornerRadius="9" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" Padding="12,15">
                 <StackPanel>
@@ -244,8 +249,9 @@
                 </StackPanel>
               </Border>
               <Grid Grid.Row="2" Margin="0,14,0,8">
-                <TextBlock Text="{ui:Loc '运行记录'}" Style="{StaticResource CaptionText}" />
-                <TextBlock Text="● LIVE LOG" Style="{StaticResource FineText}" HorizontalAlignment="Right" FontSize="8" />
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <TextBlock TextWrapping="Wrap" Text="{ui:Loc '运行记录'}" Style="{StaticResource CaptionText}" />
+                <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="● LIVE LOG" Style="{StaticResource FineText}" HorizontalAlignment="Right" FontSize="8" />
               </Grid>
               <Border Grid.Row="3" Background="{DynamicResource InsetBrush}" CornerRadius="7" Padding="12,8" MinHeight="54">
                 <Grid>
@@ -281,7 +287,7 @@
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <WrapPanel VerticalAlignment="Center">
           <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}">
             <StackPanel Orientation="Horizontal">
               <md:PackIcon Kind="Play" Style="{StaticResource ButtonIcon}" />
@@ -306,8 +312,8 @@
               <TextBlock Text="{ui:Loc '初始化样本'}" Foreground="{DynamicResource SubTextBrush}" />
             </StackPanel>
           </Button>
-        </StackPanel>
-        <StackPanel Grid.Column="1" Margin="16,0,0,0">
+        </WrapPanel>
+        <StackPanel Grid.Column="1" Margin="16,0,0,0" MaxWidth="180">
           <TextBlock Text="{Binding Session.ActionHint}" Style="{StaticResource FineText}" TextAlignment="Right" />
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <TextBlock Text="{ui:Loc '本次已收杆'}" Style="{StaticResource CaptionText}" />

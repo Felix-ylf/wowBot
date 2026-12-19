@@ -4,18 +4,20 @@
 
 1. 游戏中完成 AuctionatorDT 全量扫描，等“已准备 N 条挂单”后输入 `/reload`。
 2. wowBot 中登录服务器，进入 **离线拍卖行 → 数据导入**。
-3. 选择 `WTF\Account\<账号>\SavedVariables` 目录，点击“保存并刷新”。选择 `AuctionatorDT.lua`；也可以选择存放 `/adt export` JSON 的目录。
-4. 选择区域（默认 `cn`），点击“读取并解析”，核对服务器、阵营、扫描时间和数量。表格预览前 100 条。
+3. 选择 `WTF\Account\<账号>\SavedVariables` 目录，点击“保存并刷新”。下拉框列出目录中的所有 `.lua` 文件；存在 `AuctionatorDT.lua` 时默认选中，否则保持空选，可手动选择文件。
+4. 区域固定为 `cn`，点击“读取并解析”，核对服务器、阵营、扫描时间和数量。表格预览前 100 条。“服务器名称补充”暂时默认填写“无限版本 PVE规则集”，可手动修改，仅在文件缺少服务器名称时使用；已有名称不会被覆盖，阵营仍从文件读取，原始文件不会被修改。
 5. 点击“提交入库”，客户端使用现有登录令牌调用 `POST /api/auctions/imports`。成功后刷新采集批次，在“市场查询”中查看该批次。
 
-目录和区域保存在 `%AppData%\wowBot\AuctionHouse\import.json`。只读取所选目录这一层的 `AuctionatorDT.lua` 和 `.json` 文件；不执行 Lua，也不递归扫描其他账号。点击“读取并解析”会重新读取磁盘数据；提交的是已预览的内存快照，文件随后变化不会悄悄替换提交内容。
+目录和固定区域 `cn` 保存在 `%AppData%\wowBot\AuctionHouse\import.json`，旧设置中的其他区域不再使用。只列出所选目录这一层的 `.lua` 文件；不执行 Lua，也不递归扫描其他账号。点击“读取并解析”会重新读取磁盘数据；提交的是已预览的内存快照，文件随后变化不会悄悄替换提交内容。
 
 ## API 和数据约定
+
+Lua SavedVariables 中的价格缓存可能包含二进制字节，读取器仅提取 ASCII 十六进制的 `AuctionatorDT_Export`，再严格按 UTF-8 解码其中的 JSON，不要求整个 Lua 文件是 UTF-8。若提示缺少导出数据，请启用 AuctionatorDT、完成全量扫描，等到“已准备 N 条挂单”后 `/reload`；只有价格缓存的文件不能用于导入挂单。
 
 请求体为 `{ "region": "cn", "export": <插件导出的 JSON 对象> }`，需 Bearer 登录令牌。响应包含 `batchId`、`snapshotId`、`listingCount`、`alreadyImported`。
 
 - 支持 schemaVersion=1、AuctionatorDT、Forever 的全量扫描结果。校验元数据、时间、条数、行号唯一性、物品链接和价格范围；客户端校验之外，服务端独立校验。
-- 最大 100000 条挂单；文件读取上限 128 MB，解码 JSON 上限 48 MB，API 请求上限 64 MB。更大的数据暂不支持分片。
+- 不再设置 Lua 文件、导出 JSON、挂单条数和原始扫描条数的固定容量上限；仅导入 API 禁用应用层请求大小限制，其他接口不变。Lua 文件逐行读取，不将整个价格缓存保留在内存中；导出 JSON 和挂单仍在内存中解析，实际容量受客户端和服务端可用内存影响，暂不支持分片。客户端与服务端都需要更新；若部署在 IIS 或反向代理之后，还需按部署环境调整其请求大小限制。
 - 事务创建或复用规则集、拍卖行、关联、物品字典、变体，并创建批次、快照和挂单。失败整体回滚。没有增加实体或数据库列，使用现有拍卖行表；目标库仍需已应用现有表结构。
 - `region + scanId` 为导入身份，同一身份相同内容返回原批次；相同身份不同内容返回 409。内容使用属性排序后的 JSON 计算 SHA256，原始挂单返回值保留在快照 JSON 中。串行化事务隔离避免并发重复写入；发生数据库并发冲突时可重试同一份数据。
 - 插件没有官方拍卖/市场编号。本地规则集使用 `ApiRulesetId=-1`，本地市场使用服务器和阵营名称的稳定负数哈希，挂单使用 `ApiAuctionId=-sourceIndex`。**负数是本地标识，不是 Blizzard API ID**。如已有其他采集程序使用负数，需要先统一编号约定。命名空间 `addon-forever-<region>-<locale>`、变体版本 `addon-forever` 将字典和变体与外部 API 来源隔离。
@@ -26,6 +28,14 @@
 - 超时或连接中断时，客户端无法断言服务端是否已提交；重试同一份解析数据即可，服务端执行重复检查。用户重新登录后也可重试。
 
 ## 验证
+
+文件读取器的独立回归检查（无外部测试包依赖）：
+
+```powershell
+dotnet run --project .\tests\AuctionExportReader.Tests\AuctionExportReader.Tests.csproj
+```
+
+覆盖二进制价格缓存、中文内容、UTF-8 BOM、直接 JSON、缺失/重复导出、奇数长度十六进制、损坏 UTF-8 和 Lua 表达式拒绝。可在命令末尾追加 `-- <文件路径>` 检查实际文件。
 
 ```powershell
 dotnet run --project .\tests\AuctionImport.Tests\AuctionImport.Tests.csproj

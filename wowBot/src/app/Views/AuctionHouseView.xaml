@@ -57,7 +57,7 @@
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,20">
-              <TabPanel IsItemsHost="True" HorizontalAlignment="Left" Margin="0,0,0,4" KeyboardNavigation.TabIndex="1" />
+              <StackPanel IsItemsHost="True" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,4" KeyboardNavigation.TabIndex="1" />
             </Border>
             <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" KeyboardNavigation.TabIndex="2" />
           </Grid>
@@ -90,7 +90,7 @@
                 <StackPanel>
                   <TextBlock Text="查询条件" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,14" />
                   <TextBlock Text="采集批次（必选）" Style="{StaticResource FineText}" Margin="1,0,0,5" />
-                  <ComboBox ItemsSource="{Binding Batches}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedBatchId, Mode=TwoWay}" Height="40" Margin="0,0,0,14" Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" />
+                  <ComboBox ItemsSource="{Binding Batches}" DisplayMemberPath="Label" SelectedValuePath="Id" SelectedValue="{Binding SelectedBatchId, Mode=TwoWay}" DropDownOpened="BatchDropDownOpened" Height="40" Margin="0,0,0,14" Background="{DynamicResource InsetBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" />
                   <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="搜索物品名称 / ID / 拍卖行" Margin="0,0,0,10" />
                   <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
@@ -150,6 +150,15 @@
                 <DataGridTextColumn Header="区域" Binding="{Binding Region}" Width="65" />
               </DataGrid.Columns>
             </DataGrid>
+            <Grid Grid.Row="1" Panel.ZIndex="1" Visibility="{Binding IsBusy, Converter={StaticResource BoolVisibility}}" Cursor="Wait">
+              <Border Background="{DynamicResource PanelBrush}" Opacity="0.82" />
+              <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="28,22">
+                <StackPanel>
+                  <ProgressBar IsIndeterminate="{Binding IsBusy}" Width="40" Height="40" HorizontalAlignment="Center" Style="{StaticResource MaterialDesignCircularProgressBar}" Foreground="{DynamicResource AccentBrush}" AutomationProperties.Name="正在加载拍卖行数据" />
+                  <TextBlock Text="正在加载…" HorizontalAlignment="Center" Margin="0,14,0,0" Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+              </Border>
+            </Grid>
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,9,0,0">
               <Button Command="{Binding PreviousPageCommand}" Style="{StaticResource SecondaryButton}" Content="上一页" Margin="0,0,8,0" />
               <TextBlock Text="{Binding PageSummary}" VerticalAlignment="Center" Style="{StaticResource FineText}" Margin="0,0,8,0" />
@@ -166,6 +175,38 @@
           </StackPanel>
         </TabItem.Header>
         <views:AuctionImportView DataContext="{Binding Import}" />
+      </TabItem>
+      <TabItem AutomationProperties.Name="批次管理">
+        <TabItem.Header>
+          <StackPanel Orientation="Horizontal">
+            <md:PackIcon Kind="DatabaseCog" Style="{StaticResource ButtonIcon}" />
+            <TextBlock Text="批次管理" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
+          </StackPanel>
+        </TabItem.Header>
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+              <TextBlock Text="采集批次" FontSize="18" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedBatchSummary}" Style="{StaticResource FineText}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Command="{Binding RefreshBatchesCommand}" Style="{StaticResource SecondaryButton}" Content="刷新" Margin="0,0,8,0" />
+              <Button Command="{Binding SelectAllBatchesCommand}" Style="{StaticResource SecondaryButton}" Content="全选 / 取消全选" Margin="0,0,8,0" />
+              <Button Command="{Binding DeleteBatchesCommand}" Style="{StaticResource PrimaryButton}" Content="删除所选批次" />
+            </StackPanel>
+          </DockPanel>
+          <DataGrid Grid.Row="1" ItemsSource="{Binding Batches}" AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeight="46" ColumnHeaderHeight="38" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" AlternatingRowBackground="{DynamicResource InsetBrush}" RowBackground="{DynamicResource PanelBrush}" HorizontalGridLinesBrush="{DynamicResource PanelBorderBrush}">
+            <DataGrid.Columns>
+              <DataGridCheckBoxColumn Header="选择" Binding="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+              <DataGridTextColumn Header="批次信息" Binding="{Binding Label}" Width="*" IsReadOnly="True" />
+              <DataGridTextColumn Header="挂单数" Binding="{Binding Listings, StringFormat=N0}" Width="130" IsReadOnly="True" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Grid>
       </TabItem>
     </TabControl>
   </Grid>

@@ -16,13 +16,17 @@ public sealed class DisplayPreferences(BotSettings settings, ISettingsStore stor
     public bool IsEnglish => Language == "en";
     public bool IsLight => Theme == "light";
     public bool IsDark => Theme == "dark";
-    public string ServerApiBaseUrl => settings.ServerApiBaseUrl;
-
-    public void SaveServerApiBaseUrl(string value)
+    public string ServerApiBaseUrl
     {
-        settings.ServerApiBaseUrl = value;
-        RaisePropertyChanged(nameof(ServerApiBaseUrl));
-        store.Save(settings);
+        get => settings.ServerApiBaseUrl;
+        set
+        {
+            var previous = settings.ServerApiBaseUrl;
+            settings.ServerApiBaseUrl = value;
+            if (settings.ServerApiBaseUrl == previous) return;
+            RaisePropertyChanged(nameof(ServerApiBaseUrl));
+            store.Save(settings);
+        }
     }
 
     public void Apply()

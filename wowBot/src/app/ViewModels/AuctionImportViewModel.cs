@@ -14,8 +14,10 @@ public sealed class AuctionImportViewModel : BindableBase
 {
     private readonly AuthenticationClient _api;
     private readonly BotSettings _settings;
-    private string _directory = "", _region = "cn", _status = "选择 SavedVariables 目录，读取 AuctionatorDT.lua；也支持导出的 JSON 文件。";
+    private const string Region = "cn";
+    private string _directory = "", _status = "选择 SavedVariables 目录，读取 AuctionatorDT.lua。";
     private string _summary = "尚未读取文件。";
+    private string _realmIfMissing = "无限版本 PVE规则集";
     private string? _selectedFile;
     private bool _busy;
     private AuctionExport? _export;
@@ -35,7 +37,6 @@ public sealed class AuctionImportViewModel : BindableBase
             {
                 var saved = JsonSerializer.Deserialize<ImportSettings>(File.ReadAllText(_settingsFile));
                 _directory = saved?.Directory ?? "";
-                _region = Regions.Contains(saved?.Region) ? saved!.Region : "cn";
             }
         }
         catch (Exception ex) { Status = "读取导入设置失败：" + ex.Message; }
@@ -43,7 +44,6 @@ public sealed class AuctionImportViewModel : BindableBase
     }
 
     public event Func<long, Task>? Imported;
-    public string[] Regions { get; } = ["cn", "us", "eu", "kr", "tw"];
     public ObservableCollection<string> Files { get; } = [];
     public ObservableCollection<AuctionExportListing> Preview { get; } = [];
     public DelegateCommand BrowseCommand { get; }
@@ -51,8 +51,8 @@ public sealed class AuctionImportViewModel : BindableBase
     public DelegateCommand ReadCommand { get; }
     public DelegateCommand SubmitCommand { get; }
     public string DirectoryPath { get => _directory; set { if (SetProperty(ref _directory, value)) { Files.Clear(); SelectedFile = null; Invalidate(); } } }
-    public string Region { get => _region; set => SetProperty(ref _region, value); }
     public string? SelectedFile { get => _selectedFile; set { if (SetProperty(ref _selectedFile, value)) Invalidate(); } }
+    public string RealmIfMissing { get => _realmIfMissing; set { if (SetProperty(ref _realmIfMissing, value)) Invalidate(); } }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public string Summary { get => _summary; private set => SetProperty(ref _summary, value); }
     public bool IsBusy { get => _busy; private set { if (SetProperty(ref _busy, value)) RaisePropertyChanged(nameof(CanEdit)); } }
@@ -64,7 +64,7 @@ public sealed class AuctionImportViewModel : BindableBase
     }
     private void Browse()
     {
-        var dialog = new OpenFolderDialog { Title = "选择含 AuctionatorDT.lua 或扫描 JSON 的目录" };
+        var dialog = new OpenFolderDialog { Title = "选择含 Lua 文件的 SavedVariables 目录" };
         if (dialog.ShowDialog() == true) { DirectoryPath = dialog.FolderName; RefreshFiles(); }
     }
     private void SaveSettings()
@@ -80,13 +80,12 @@ public sealed class AuctionImportViewModel : BindableBase
             Invalidate(); SelectedFile = null; Files.Clear();
             if (!System.IO.Directory.Exists(DirectoryPath)) throw new DirectoryNotFoundException("读取目录不存在。");
             var files = System.IO.Directory.EnumerateFiles(DirectoryPath, "*", SearchOption.TopDirectoryOnly)
-                .Where(x => Path.GetFileName(x).Equals("AuctionatorDT.lua", StringComparison.OrdinalIgnoreCase)
-                    || Path.GetExtension(x).Equals(".json", StringComparison.OrdinalIgnoreCase))
+                .Where(x => Path.GetExtension(x).Equals(".lua", StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(File.GetLastWriteTimeUtc).ToList();
             foreach (var path in files) Files.Add(Path.GetFileName(path));
-            SelectedFile = Files.FirstOrDefault();
+            SelectedFile = Files.FirstOrDefault(x => x.Equals("AuctionatorDT.lua", StringComparison.OrdinalIgnoreCase));
             SaveSettings();
-            Status = Files.Count == 0 ? "目录已保存，未找到 AuctionatorDT.lua 或 JSON 文件。" : $"目录已保存，找到 {Files.Count} 个候选文件。";
+            Status = Files.Count == 0 ? "目录已保存，未找到 .lua 文件。" : $"目录已保存，找到 {Files.Count} 个候选文件。";
         }
         catch (Exception ex) { Status = ex.Message; }
     }
@@ -98,7 +97,8 @@ public sealed class AuctionImportViewModel : BindableBase
         {
             SaveSettings();
             var path = Path.Combine(DirectoryPath, SelectedFile);
-            _export = await Task.Run(() => AuctionExportReader.ReadAsync(path));
+            var realmIfMissing = RealmIfMissing;
+            _export = await Task.Run(() => AuctionExportReader.ReadAsync(path, realmIfMissing: realmIfMissing));
             foreach (var row in _export.Listings.Take(100)) Preview.Add(row);
             Summary = $"{_export.Realm} · {_export.Faction} · {DateTimeOffset.FromUnixTimeSeconds(_export.CapturedAt).LocalDateTime:yyyy-MM-dd HH:mm:ss} · {_export.Listings.Count:N0} 条挂单 / {_export.Listings.Select(x => x.ItemId).Distinct().Count():N0} 种物品 · 跳过 {_export.SkippedCount} 条";
             Status = "解析完成，下方预览前 100 条；提交将发送全部已解析挂单。";

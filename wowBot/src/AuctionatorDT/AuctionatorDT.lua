@@ -1,4 +1,4 @@
--- Export extension bundled with the full Auctionator 359 source.
+-- Export extension bundled with the full Auctionator 360 source.
 local function message(text) print("|cff33ff99AuctionatorDT|r " .. text) end
 local function quote(value)
   return '"' .. tostring(value):gsub('[%z\1-\31\\"]', function(c)

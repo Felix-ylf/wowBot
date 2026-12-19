@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Windows.Threading;
+using System.Windows;
 using Prism.Commands;
 using Prism.Mvvm;
 using cn.felix.wowBot.Client.Models;
@@ -13,31 +13,42 @@ public sealed class AuctionHouseViewModel : BindableBase
 {
     private readonly AuthenticationClient _api;
     private readonly BotSettings _settings;
-    private readonly DispatcherTimer _filterTimer;
+    private ListingQuery? _appliedQuery;
     private long? _selectedBatchId;
     private string _searchText = "", _minPrice = "", _maxPrice = "", _minLevel = "", _maxLevel = "", _minQuantity = "", _maxQuantity = "";
-    private string _selectedQuality = "全部品质", _selectedTimeLeft = "全部时限", _statusText = "请登录服务器后查看离线拍卖行数据。";
-    private bool _isBusy;
+    private string _selectedQuality = "全部品质", _selectedTimeLeft = "全部时限", _statusText = "请选择采集批次和条件，然后点击查询。";
+    private bool _isLoadingBatches, _isLoadingListings;
     private bool _isQueryPanelOpen;
     private int _page = 1, _totalCount;
     private int _requestVersion;
+    private int _batchRequestVersion;
+    private bool _updatingBatchOptions;
+    private bool _isSelectingAllBatches;
 
     public AuctionHouseViewModel(AuthenticationClient api, BotSettings settings)
     {
         _api = api;
         _settings = settings;
         Import = new AuctionImportViewModel(api, settings);
-        Import.Imported += async batchId => await LoadBatchesAsync(batchId);
-        _filterTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-        _filterTimer.Tick += async (_, _) => { _filterTimer.Stop(); await LoadListingsAsync(); };
-        ClearFiltersCommand = new DelegateCommand(async () => await ResetFiltersAsync());
+        ClearFiltersCommand = new DelegateCommand(ResetFilters);
         ToggleQueryPanelCommand = new DelegateCommand(() => IsQueryPanelOpen = !IsQueryPanelOpen);
         CloseQueryPanelCommand = new DelegateCommand(() => IsQueryPanelOpen = false);
-        ApplyFiltersCommand = new DelegateCommand(async () => { IsQueryPanelOpen = false; _filterTimer.Stop(); await LoadListingsAsync(); }, () => SelectedBatchId.HasValue)
-            .ObservesProperty(() => SelectedBatchId);
-        PreviousPageCommand = new DelegateCommand(async () => { if (Page > 1) { Page--; await LoadListingsAsync(); } }, () => Page > 1).ObservesProperty(() => Page);
-        NextPageCommand = new DelegateCommand(async () => { if (Page < PageCount) { Page++; await LoadListingsAsync(); } }, () => Page < PageCount).ObservesProperty(() => Page).ObservesProperty(() => TotalCount);
-        _ = LoadBatchesAsync();
+        ApplyFiltersCommand = new DelegateCommand(async () =>
+        {
+            if (IsBusy || SelectedBatchId is not long batchId) return;
+            _appliedQuery = CreateQuery(batchId);
+            Page = 1;
+            IsQueryPanelOpen = false;
+            await LoadListingsAsync();
+        }, () => !IsBusy && SelectedBatchId.HasValue)
+            .ObservesProperty(() => SelectedBatchId).ObservesProperty(() => IsBusy);
+        PreviousPageCommand = new DelegateCommand(async () => { if (!IsBusy && Page > 1) { Page--; await LoadListingsAsync(); } }, () => !IsBusy && Page > 1).ObservesProperty(() => Page).ObservesProperty(() => IsBusy);
+        NextPageCommand = new DelegateCommand(async () => { if (!IsBusy && Page < PageCount) { Page++; await LoadListingsAsync(); } }, () => !IsBusy && Page < PageCount).ObservesProperty(() => Page).ObservesProperty(() => TotalCount).ObservesProperty(() => IsBusy);
+        DeleteBatchesCommand = new DelegateCommand(async () => await DeleteSelectedBatchesAsync(), () => SelectedBatchCount > 0 && !IsBusy)
+            .ObservesProperty(() => SelectedBatchCount).ObservesProperty(() => IsBusy);
+        SelectAllBatchesCommand = new DelegateCommand(() => IsSelectingAllBatches = !IsSelectingAllBatches);
+        RefreshBatchesCommand = new DelegateCommand(async () => await RefreshBatchesAsync(), () => !IsBusy)
+            .ObservesProperty(() => IsBusy);
     }
 
     public ObservableCollection<AuctionBatchOption> Batches { get; } = [];
@@ -46,8 +57,17 @@ public sealed class AuctionHouseViewModel : BindableBase
     public string[] Qualities { get; } = ["全部品质", "普通", "优秀", "精良", "史诗", "传说", "神器", "传家宝", "未识别"];
     public string[] TimeLeftOptions { get; } = ["全部时限", "SHORT", "MEDIUM", "LONG", "VERY_LONG", "0", "1", "2", "3", "4"];
     public int BatchCount => Batches.Count;
+    public int SelectedBatchCount => Batches.Count(x => x.IsSelected);
+    public string SelectedBatchSummary => SelectedBatchCount == 0 ? "请选择要删除的批次" : $"已选择 {SelectedBatchCount} 个批次";
     public int PageSize => 100;
-    public int Page { get => _page; private set => SetProperty(ref _page, value); }
+    public int Page
+    {
+        get => _page;
+        private set
+        {
+            if (SetProperty(ref _page, value)) RaisePropertyChanged(nameof(PageSummary));
+        }
+    }
     public int TotalCount { get => _totalCount; private set { if (SetProperty(ref _totalCount, value)) { RaisePropertyChanged(nameof(PageCount)); RaisePropertyChanged(nameof(PageSummary)); NextPageCommand.RaiseCanExecuteChanged(); } } }
     public int PageCount => Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
     public string PageSummary => TotalCount == 0 ? "0 条结果" : $"第 {Page}/{PageCount} 页 · 共 {TotalCount:N0} 条";
@@ -57,10 +77,35 @@ public sealed class AuctionHouseViewModel : BindableBase
     public DelegateCommand ApplyFiltersCommand { get; }
     public DelegateCommand PreviousPageCommand { get; }
     public DelegateCommand NextPageCommand { get; }
+    public DelegateCommand DeleteBatchesCommand { get; }
+    public DelegateCommand SelectAllBatchesCommand { get; }
+    public DelegateCommand RefreshBatchesCommand { get; }
+    public bool IsSelectingAllBatches
+    {
+        get => _isSelectingAllBatches;
+        set
+        {
+            if (!SetProperty(ref _isSelectingAllBatches, value)) return;
+            foreach (var batch in Batches) batch.IsSelected = value;
+            RaisePropertyChanged(nameof(SelectedBatchCount));
+            RaisePropertyChanged(nameof(SelectedBatchSummary));
+            DeleteBatchesCommand.RaiseCanExecuteChanged();
+        }
+    }
     public string StatusText { get => _statusText; private set => SetProperty(ref _statusText, value); }
-    public bool IsBusy { get => _isBusy; private set => SetProperty(ref _isBusy, value); }
+    public bool IsBusy => _isLoadingBatches || _isLoadingListings;
+    private bool IsLoadingBatches
+    {
+        get => _isLoadingBatches;
+        set { if (SetProperty(ref _isLoadingBatches, value)) RaisePropertyChanged(nameof(IsBusy)); }
+    }
+    private bool IsLoadingListings
+    {
+        get => _isLoadingListings;
+        set { if (SetProperty(ref _isLoadingListings, value)) RaisePropertyChanged(nameof(IsBusy)); }
+    }
     public bool IsQueryPanelOpen { get => _isQueryPanelOpen; set => SetProperty(ref _isQueryPanelOpen, value); }
-    public long? SelectedBatchId { get => _selectedBatchId; set { if (SetProperty(ref _selectedBatchId, value)) { Page = 1; _ = LoadListingsAsync(); } } }
+    public long? SelectedBatchId { get => _selectedBatchId; set { if (!_updatingBatchOptions) SetProperty(ref _selectedBatchId, value); } }
     public string SearchText { get => _searchText; set => UpdateFilter(ref _searchText, value); }
     public string MinPrice { get => _minPrice; set => UpdateFilter(ref _minPrice, value); }
     public string MaxPrice { get => _maxPrice; set => UpdateFilter(ref _maxPrice, value); }
@@ -73,50 +118,113 @@ public sealed class AuctionHouseViewModel : BindableBase
 
     private void UpdateFilter(ref string field, string value)
     {
-        if (!SetProperty(ref field, value)) return;
-        Page = 1;
-        _filterTimer.Stop();
-        if (SelectedBatchId.HasValue) _filterTimer.Start();
+        SetProperty(ref field, value);
     }
 
-    private async Task LoadBatchesAsync(long? selectBatchId = null)
+    public Task RefreshBatchesAsync() => LoadBatchesAsync();
+
+    private async Task LoadBatchesAsync()
     {
-        if (IsBusy && selectBatchId is null) return;
-        if (string.IsNullOrWhiteSpace(_api.AccessToken)) { StatusText = "请先登录服务器，再查看拍卖行数据。"; return; }
-        IsBusy = true;
+        var requestVersion = Interlocked.Increment(ref _batchRequestVersion);
+        var accessToken = _api.AccessToken;
+        if (string.IsNullOrWhiteSpace(accessToken))
+        {
+            Batches.Clear();
+            RaisePropertyChanged(nameof(BatchCount));
+            SelectedBatchId = null;
+            StatusText = "请先登录服务器，再查看拍卖行数据。";
+            IsLoadingBatches = false;
+            return;
+        }
+        IsLoadingBatches = true;
         try
         {
             var batches = await _api.GetAsync<List<AuctionBatchResponse>>(_settings.ServerApiBaseUrl, "api/auctions/batches");
-            Batches.Clear();
-            foreach (var batch in batches)
+            if (requestVersion != _batchRequestVersion || accessToken != _api.AccessToken) return;
+            var preferredBatchId = SelectedBatchId;
+            // Replacing options can clear the ComboBox selection through its two-way binding.
+            // Ignore that temporary change so a refresh preserves the current page and results.
+            _updatingBatchOptions = true;
+            try
             {
-                var local = DateTime.SpecifyKind(batch.StartedAtUtc, DateTimeKind.Utc).ToLocalTime();
-                Batches.Add(new(batch.Id, $"{local:yyyy-MM-dd HH:mm} · {batch.Region} · {StatusName(batch.Status)} · {batch.ListingCount:N0} 条", batch.Id));
+                Batches.Clear();
+                foreach (var batch in batches)
+                {
+                    var local = DateTime.SpecifyKind(batch.StartedAtUtc, DateTimeKind.Utc).ToLocalTime();
+                    var option = new AuctionBatchOption(batch.Id, $"{local:yyyy-MM-dd HH:mm} · {batch.Region} · {StatusName(batch.Status)} · {batch.ListingCount:N0} 条", batch.ListingCount);
+                    option.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName != nameof(AuctionBatchOption.IsSelected)) return;
+                        RaisePropertyChanged(nameof(SelectedBatchCount));
+                        RaisePropertyChanged(nameof(SelectedBatchSummary));
+                        DeleteBatchesCommand.RaiseCanExecuteChanged();
+                    };
+                    Batches.Add(option);
+                }
             }
+            finally { _updatingBatchOptions = false; }
             RaisePropertyChanged(nameof(BatchCount));
             StatusText = Batches.Count == 0 ? "服务器上还没有拍卖行采集批次。" : $"已连接服务器 · 共 {Batches.Count} 个采集批次";
-            SelectedBatchId = selectBatchId ?? Batches.FirstOrDefault()?.Id;
+            SelectedBatchId = Batches.Any(x => x.Id == preferredBatchId) ? preferredBatchId : Batches.FirstOrDefault()?.Id;
+            RaisePropertyChanged(nameof(SelectedBatchId));
         }
-        catch (Exception ex) { StatusText = ex.Message; }
-        finally { IsBusy = false; }
+        catch (Exception ex) { if (requestVersion == _batchRequestVersion && accessToken == _api.AccessToken) StatusText = ex.Message; }
+        finally { if (requestVersion == _batchRequestVersion) IsLoadingBatches = false; }
+    }
+
+    private async Task DeleteSelectedBatchesAsync()
+    {
+        var selected = Batches.Where(x => x.IsSelected).ToList();
+        if (selected.Count == 0 || IsBusy) return;
+        var listingCount = selected.Sum(x => x.Listings);
+        var confirm = MessageBox.Show($"确定删除选中的 {selected.Count} 个采集批次及其 {listingCount:N0} 条挂单吗？此操作不可撤销。",
+            "删除采集批次", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        IsLoadingBatches = true;
+        try
+        {
+            await _api.DeleteAsync(_settings.ServerApiBaseUrl, "api/auctions/batches", new { batchIds = selected.Select(x => x.Id).ToArray() });
+            var selectedCurrentBatch = selected.Any(x => x.Id == SelectedBatchId);
+            if (selectedCurrentBatch)
+            {
+                Interlocked.Increment(ref _requestVersion);
+                _appliedQuery = null;
+                Listings.Clear();
+                TotalCount = 0;
+            }
+            StatusText = $"已删除 {selected.Count} 个采集批次及其挂单数据。";
+            IsSelectingAllBatches = false;
+            await LoadBatchesAsync();
+            StatusText = $"已删除 {selected.Count} 个采集批次及其挂单数据。当前剩余 {Batches.Count} 个批次。";
+        }
+        catch (Exception ex) { StatusText = $"删除失败：{ex.Message}"; }
+        finally { IsLoadingBatches = false; }
+    }
+
+    private sealed record ListingQuery(long BatchId, string Parameters);
+
+    private ListingQuery CreateQuery(long batchId)
+    {
+        var parameters = new List<string>();
+        Add(parameters, "search", SearchText.Trim());
+        AddLong(parameters, "minUnitPriceCopper", MinPrice); AddLong(parameters, "maxUnitPriceCopper", MaxPrice);
+        AddInt(parameters, "minItemLevel", MinLevel); AddInt(parameters, "maxItemLevel", MaxLevel);
+        AddLong(parameters, "minQuantity", MinQuantity); AddLong(parameters, "maxQuantity", MaxQuantity);
+        if (TryQualityId(SelectedQuality, out var quality)) parameters.Add($"qualityId={quality}");
+        if (SelectedTimeLeft != "全部时限") Add(parameters, "timeLeft", SelectedTimeLeft);
+        return new(batchId, string.Join("&", parameters));
     }
 
     private async Task LoadListingsAsync()
     {
-        if (SelectedBatchId is not long batchId) { Listings.Clear(); TotalCount = 0; return; }
         var requestVersion = Interlocked.Increment(ref _requestVersion);
-        IsBusy = true;
+        if (_appliedQuery is not { } query) return;
+        IsLoadingListings = true;
         try
         {
-            var parameters = new List<string> { $"page={Page}", $"pageSize={PageSize}" };
-            Add(parameters, "search", SearchText.Trim());
-            AddLong(parameters, "minUnitPriceCopper", MinPrice); AddLong(parameters, "maxUnitPriceCopper", MaxPrice);
-            AddInt(parameters, "minItemLevel", MinLevel); AddInt(parameters, "maxItemLevel", MaxLevel);
-            AddLong(parameters, "minQuantity", MinQuantity); AddLong(parameters, "maxQuantity", MaxQuantity);
-            if (TryQualityId(SelectedQuality, out var quality)) parameters.Add($"qualityId={quality}");
-            if (SelectedTimeLeft != "全部时限") Add(parameters, "timeLeft", SelectedTimeLeft);
             var result = await _api.GetAsync<AuctionPageResponse<AuctionListingResponse>>(_settings.ServerApiBaseUrl,
-                $"api/auctions/batches/{batchId}/listings?{string.Join("&", parameters)}");
+                $"api/auctions/batches/{query.BatchId}/listings?page={Page}&pageSize={PageSize}&{query.Parameters}");
             if (requestVersion != _requestVersion) return;
             Listings.Clear();
             foreach (var item in result.Items)
@@ -127,7 +235,7 @@ public sealed class AuctionHouseViewModel : BindableBase
             StatusText = $"服务器筛选完成 · {result.TotalCount:N0} 条匹配挂单";
         }
         catch (Exception ex) { if (requestVersion == _requestVersion) { Listings.Clear(); StatusText = ex.Message; } }
-        finally { if (requestVersion == _requestVersion) IsBusy = false; }
+        finally { if (requestVersion == _requestVersion) IsLoadingListings = false; }
     }
 
     private static void Add(List<string> query, string key, string value) { if (!string.IsNullOrWhiteSpace(value)) query.Add($"{key}={Uri.EscapeDataString(value)}"); }
@@ -138,9 +246,8 @@ public sealed class AuctionHouseViewModel : BindableBase
         id = quality switch { "普通" => 1, "优秀" => 2, "精良" => 3, "史诗" => 4, "传说" => 5, "神器" => 6, "传家宝" => 7, _ => 0 };
         return id > 0;
     }
-    private async Task ResetFiltersAsync()
+    private void ResetFilters()
     {
-        _filterTimer.Stop();
         SetProperty(ref _searchText, string.Empty, nameof(SearchText));
         SetProperty(ref _minPrice, string.Empty, nameof(MinPrice));
         SetProperty(ref _maxPrice, string.Empty, nameof(MaxPrice));
@@ -150,8 +257,6 @@ public sealed class AuctionHouseViewModel : BindableBase
         SetProperty(ref _maxQuantity, string.Empty, nameof(MaxQuantity));
         SetProperty(ref _selectedQuality, "全部品质", nameof(SelectedQuality));
         SetProperty(ref _selectedTimeLeft, "全部时限", nameof(SelectedTimeLeft));
-        Page = 1;
-        await LoadListingsAsync();
     }
     private static string StatusName(int status) => status switch { 2 => "完整", 3 => "部分完成", 4 => "失败", 1 => "采集中", _ => "待处理" };
 }

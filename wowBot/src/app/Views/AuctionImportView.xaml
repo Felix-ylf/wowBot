@@ -14,12 +14,12 @@
      <Button Grid.Column="1" Command="{Binding BrowseCommand}" Style="{StaticResource SecondaryButton}" Content="选择目录" Margin="0,0,8,0"/>
      <Button Grid.Column="2" Command="{Binding RefreshFilesCommand}" Style="{StaticResource SecondaryButton}" Content="保存并刷新"/>
     </Grid>
+    <TextBox Text="{Binding RealmIfMissing, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="服务器名称补充（仅在文件缺失时使用）" IsEnabled="{Binding CanEdit}" Margin="0,14,0,0" MaxLength="128"/>
     <Grid Margin="0,14,0,0" IsEnabled="{Binding CanEdit}">
-     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="95"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" md:HintAssist.Hint="导出文件" Margin="0,0,12,0" MinHeight="38"/>
-     <ComboBox Grid.Column="1" ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" md:HintAssist.Hint="区域" Margin="0,0,12,0"/>
-     <Button Grid.Column="2" Command="{Binding ReadCommand}" Style="{StaticResource SecondaryButton}" Content="读取并解析" Margin="0,0,8,0"/>
-     <Button Grid.Column="3" Command="{Binding SubmitCommand}" Style="{StaticResource PrimaryButton}" Content="提交入库"/>
+     <Button Grid.Column="1" Command="{Binding ReadCommand}" Style="{StaticResource SecondaryButton}" Content="读取并解析" Margin="0,0,8,0"/>
+     <Button Grid.Column="2" Command="{Binding SubmitCommand}" Style="{StaticResource PrimaryButton}" Content="提交入库"/>
     </Grid>
    </StackPanel>
   </Border>

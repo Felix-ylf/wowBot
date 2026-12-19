@@ -38,6 +38,17 @@ public sealed class AuthenticationClient : IDisposable
             ?? throw new InvalidOperationException("服务器返回了空响应。");
     }
 
+    public async Task DeleteAsync(string baseUrl, string path, object body, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(AccessToken)) throw new InvalidOperationException("请先登录服务器，再删除拍卖行数据。");
+        var root = ValidateBaseUrl(baseUrl);
+        using var request = new HttpRequestMessage(HttpMethod.Delete, $"{root}/{path.TrimStart('/')}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
+        request.Content = JsonContent.Create(body);
+        using var response = await _http.SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode) throw new InvalidOperationException(await ReadError(response));
+    }
+
     public async Task<string> LoginAsync(string baseUrl, string code, string password)
     {
         var root = ValidateBaseUrl(baseUrl);

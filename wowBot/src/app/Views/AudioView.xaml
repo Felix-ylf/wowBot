@@ -24,11 +24,12 @@
           <Border Style="{StaticResource Panel}" Padding="22,16">
             <StackPanel>
               <Grid Margin="0,0,0,12">
-                <StackPanel Orientation="Horizontal">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <DockPanel>
                   <md:PackIcon Kind="Waveform" Style="{StaticResource HeaderIcon}" />
-                  <TextBlock Text="{ui:Loc '声音采集'}" Style="{StaticResource SectionTitle}" />
-                </StackPanel>
-                <TextBlock Text="{Binding Session.ListeningText}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                  <TextBlock TextWrapping="Wrap" Text="{ui:Loc '声音采集'}" Style="{StaticResource SectionTitle}" />
+                </DockPanel>
+                <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{Binding Session.ListeningText}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
               </Grid>
               <TextBlock Text="{ui:Loc '监听系统播放声音。在游戏中听到咬钩水花声时按 F10，'}" Style="{StaticResource CaptionText}" />
               <TextBlock Text="{ui:Loc '保存按键前最近 2 秒的声音作为识别样本。'}" Style="{StaticResource CaptionText}" Margin="0,0,0,10" />
@@ -114,8 +115,9 @@
           <Border Style="{StaticResource Panel}" Padding="22,17">
             <StackPanel>
               <Grid Margin="0,0,0,14">
-                <TextBlock Text="{ui:Loc '咬钩声音样本'}" Style="{StaticResource SectionTitle}" />
-                <TextBlock Text="{ui:Loc '保存在本地'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <TextBlock TextWrapping="Wrap" Text="{ui:Loc '咬钩声音样本'}" Style="{StaticResource SectionTitle}" />
+                <TextBlock TextWrapping="Wrap" Grid.Column="1" Text="{ui:Loc '保存在本地'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
               </Grid>
               <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Session.SampleStatusText}" FontSize="10" Margin="12,0,0,0">

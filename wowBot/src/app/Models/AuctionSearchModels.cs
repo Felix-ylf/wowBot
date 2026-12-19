@@ -1,6 +1,15 @@
+using Prism.Mvvm;
+
 namespace cn.felix.wowBot.Client.Models;
 
-public sealed record AuctionBatchOption(long Id, string Label, long Listings);
+public sealed class AuctionBatchOption(long id, string label, long listings) : BindableBase
+{
+    private bool _isSelected;
+    public long Id { get; } = id;
+    public string Label { get; } = label;
+    public long Listings { get; } = listings;
+    public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
+}
 
 public sealed record AuctionListingRow(long ListingId, string Name, long ItemId, int? QualityId, int? ItemLevel,
     string Variant, long Quantity, long? BuyoutCopper, long? UnitPriceCopper, long? ComparableUnitPriceCopper, string? TimeLeft,

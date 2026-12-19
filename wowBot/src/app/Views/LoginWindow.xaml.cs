@@ -12,6 +12,7 @@ public partial class LoginWindow : Window
     public LoginWindow(AuthenticationClient auth, string baseUrl)
     {
         InitializeComponent();
+        MaxHeight = SystemParameters.WorkArea.Height;
         _auth = auth;
         _baseUrl = baseUrl;
         ServerText.Text = Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri)
@@ -25,7 +26,7 @@ public partial class LoginWindow : Window
         if (LoginButton.IsEnabled == false) return;
         if (string.IsNullOrWhiteSpace(CodeInput.Text) || string.IsNullOrEmpty(PasswordInput.Password))
         {
-            ErrorText.Text = "请输入账号和密码。";
+            ShowError("请输入账号和密码。");
             return;
         }
         try
@@ -35,11 +36,18 @@ public partial class LoginWindow : Window
             UserName = await _auth.LoginAsync(_baseUrl, CodeInput.Text.Trim(), PasswordInput.Password);
             DialogResult = true;
         }
-        catch (Exception ex) { ErrorText.Text = ex.Message; }
+        catch (Exception ex) { ShowError(ex.Message); }
         finally
         {
             LoginButton.IsEnabled = true;
             LoginProgress.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorText.Text = message;
+        ErrorText.UpdateLayout();
+        ErrorText.BringIntoView();
     }
 }

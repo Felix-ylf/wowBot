@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 using cn.felix.wowBot.Agent.Database;
 using cn.felix.wowBot.Entity;
 using cn.felix.wowBot.Model.Auctions;
@@ -22,6 +23,41 @@ public sealed class AuctionsController(DatabaseAgent database) : ControllerBase
                     .Sum(s => (long?)s.ListingCount) ?? 0))
             .ToListAsync(cancellationToken);
         return Ok(rows);
+    }
+
+    /// <summary>Deletes collection batches and all data owned by their snapshots.</summary>
+    [HttpDelete("batches")]
+    public async Task<IActionResult> DeleteBatches([FromBody] DeleteAuctionBatchesRequest request, CancellationToken cancellationToken)
+    {
+        if (request.BatchIds is null || request.BatchIds.Count == 0 || request.BatchIds.Count > 500
+            || request.BatchIds.Any(id => id <= 0) || request.BatchIds.Distinct().Count() != request.BatchIds.Count)
+            return BadRequest(new { error = "请选择 1 到 500 个有效且不重复的采集批次。" });
+
+        await using var transaction = await database.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        var batches = await database.TAuctionCollectionBatch.Where(x => request.BatchIds.Contains(x.Id)).ToListAsync(cancellationToken);
+        if (batches.Count != request.BatchIds.Count)
+            return NotFound(new { error = "部分采集批次不存在，未执行删除。" });
+
+        var snapshots = await database.TAuctionSnapshot.Where(x => request.BatchIds.Contains(x.BatchId)).ToListAsync(cancellationToken);
+        var snapshotIds = snapshots.Select(x => x.Id).ToArray();
+        var listings = await database.TAuctionListing.Where(x => snapshotIds.Contains(x.SnapshotId)).ToListAsync(cancellationToken);
+        var variantIds = listings.Select(x => x.VariantId).Distinct().ToArray();
+        var referencedSnapshots = await database.TAuctionSnapshot.Where(x => x.ReusedSnapshotId.HasValue && snapshotIds.Contains(x.ReusedSnapshotId.Value)).ToListAsync(cancellationToken);
+        foreach (var snapshot in referencedSnapshots) snapshot.ReusedSnapshotId = null;
+
+        database.TAuctionListing.RemoveRange(listings);
+        database.TAuctionSnapshot.RemoveRange(snapshots);
+        database.TAuctionCollectionBatch.RemoveRange(batches);
+        await database.SaveChangesAsync(cancellationToken);
+
+        // Variants are shared by snapshots. Remove only those no remaining listing references.
+        var orphanVariants = await database.TAuctionItemVariant
+            .Where(x => variantIds.Contains(x.Id) && !database.TAuctionListing.Any(l => l.VariantId == x.Id))
+            .ToListAsync(cancellationToken);
+        database.TAuctionItemVariant.RemoveRange(orphanVariants);
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return NoContent();
     }
 
     /// <summary>Searches auction listings from one offline collection batch.</summary>
@@ -93,3 +129,5 @@ public sealed class AuctionsController(DatabaseAgent database) : ControllerBase
         return Ok(new AuctionPageResponse<AuctionListingResponse>(items, page, pageSize, totalCount));
     }
 }
+
+public sealed record DeleteAuctionBatchesRequest(List<long> BatchIds);

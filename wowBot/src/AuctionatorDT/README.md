@@ -1,10 +1,18 @@
 # AuctionatorDT
 
-基于 `E:\新建文件夹\Auctionator` 的 Auctionator 359 完整源码制作的替代插件，额外提供拍卖行挂单 JSON 导出。本次不修改 wowBot 的 API 或数据库，不上传数据。
+基于 `E:\新建文件夹\Auctionator` 的 Auctionator 360 完整源码制作的替代插件，当前版本为 `360-DT.1`，额外提供拍卖行挂单 JSON 导出。本次不修改 wowBot 的 API 或数据库，不上传数据。
 
 保留原版源文件、库、图片、各版本加载分支、购买/出售/撤单、购物清单、搜索、价格数据库、历史记录、提示和设置功能；仅调整插件加载名称、版本读取、图片路径并追加导出模块。内部 `Auctionator` 全局 API、界面名称及 `AUCTIONATOR_*` 配置名保持兼容。来源和版权见原始 LICENSE。
 
 ## 安装与替换
+
+### 360-DT.1 更新
+
+同步上游 360 的价格数据库分批序列化与首次初始化相关修复，以及现代拍卖行设置中铜币输入框的显示修复。关闭拍卖行时提前处理价格库，减少退出时的保存压力。
+
+保留本项目的全量扫描导出逻辑、`AuctionatorDT_Export` 存储变量、schemaVersion 1 JSON 格式、`/adt export` 命令和 `Decode-Export.ps1`。上游现代/旧式全量扫描代码与上一版一致，导出继续以本项目实现为准。
+
+已有 AuctionatorDT 用户退出游戏后替换插件目录即可，保留原有 SavedVariables；首次从原版切换请按下述步骤操作。
 
 1. 完全退出游戏，将整个 `AuctionatorDT` 目录复制到当前客户端的 `Interface\AddOns\AuctionatorDT`。
 2. 在插件列表中停用原 `Auctionator`，启用 `AuctionatorDT`。本插件已包含全部源码，不依赖原插件。两者不能同时启用。
@@ -47,8 +55,8 @@
 
 ## 验证
 
-已比对原始 698 个文件：除 TOC 重命名和 8 个文件中的加载名称/资源路径调整外，原版文件保持一致；TOC 和 XML 的脚本/包含引用均存在。347 个 Lua 文件通过 Fengari 语法检查。
+本次更新已比对 360 的原始 698 个文件：除 TOC 重命名、8 个文件中的加载名称/资源路径调整和 CHANGELOG 行尾空格清理外，原版文件保持一致。TOC 和 XML 的 664 处脚本/包含引用均存在，347 个 Lua 文件通过 Fengari 语法检查。
 
-`tests/export.lua` 使用模拟游戏接口验证扫描监听、当前竞价/起拍价、一口价缺失、中文与特殊字符、空结果保留旧数据及 600 条挂单分帧处理。在本目录运行 `lua tests/export.lua`（或 `fengari tests/export.lua`）输出可供解码脚本使用的 SavedVariables 测试数据。已完成该测试输出到 JSON 的往返验证。
+`tests/export.lua` 使用模拟游戏接口验证扫描监听、当前竞价/起拍价、一口价缺失、中文与特殊字符、空结果保留旧数据及 600 条挂单分帧处理。在本目录运行 `lua tests/export.lua`（或 `fengari tests/export.lua`）输出可供解码脚本使用的 SavedVariables 测试数据。本次更新已重新运行该测试，并通过 `Decode-Export.ps1` 成功还原 600 条挂单，完成 SavedVariables 到 JSON 的往返验证。
 
 以上不代替真实客户端测试：尚未验证游戏内界面、拍卖操作和实际服务器返回；原版已有问题也会随完整源码保留。

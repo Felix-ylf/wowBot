@@ -130,7 +130,8 @@
     </Setter>
   </Style>
   <Style x:Key="PreferenceOption" TargetType="RadioButton" BasedOn="{StaticResource NavButton}">
-    <Setter Property="Height" Value="76" />
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="MinHeight" Value="76" />
     <Setter Property="Padding" Value="14,10" />
     <Setter Property="Template">
       <Setter.Value>
@@ -161,7 +162,7 @@
     </Setter>
   </Style>
   <Style TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
-    <Setter Property="Height" Value="42" />
+    <Setter Property="Height" Value="Auto" />
     <Setter Property="MinHeight" Value="42" />
     <Setter Property="Padding" Value="12,7" />
     <Setter Property="FontSize" Value="13" />
@@ -222,10 +223,10 @@
         <ControlTemplate TargetType="ScrollBar">
           <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True" Focusable="False">
             <Track.DecreaseRepeatButton>
-              <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False" Opacity="0" />
+              <RepeatButton x:Name="DecreaseButton" Command="ScrollBar.PageUpCommand" Focusable="False" Opacity="0" />
             </Track.DecreaseRepeatButton>
             <Track.Thumb>
-              <Thumb Background="{DynamicResource PanelBorderBrush}" MinHeight="24">
+              <Thumb x:Name="ScrollThumb" Background="{DynamicResource PanelBorderBrush}" MinHeight="24">
                 <Thumb.Template>
                   <ControlTemplate TargetType="Thumb">
                     <Border Background="{TemplateBinding Background}" CornerRadius="3" Margin="1,0" />
@@ -234,12 +235,28 @@
               </Thumb>
             </Track.Thumb>
             <Track.IncreaseRepeatButton>
-              <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False" Opacity="0" />
+              <RepeatButton x:Name="IncreaseButton" Command="ScrollBar.PageDownCommand" Focusable="False" Opacity="0" />
             </Track.IncreaseRepeatButton>
           </Track>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+              <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+              <Setter TargetName="DecreaseButton" Property="Command" Value="ScrollBar.PageLeftCommand" />
+              <Setter TargetName="IncreaseButton" Property="Command" Value="ScrollBar.PageRightCommand" />
+              <Setter TargetName="ScrollThumb" Property="MinHeight" Value="0" />
+              <Setter TargetName="ScrollThumb" Property="MinWidth" Value="24" />
+            </Trigger>
+          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="8" />
+      </Trigger>
+    </Style.Triggers>
   </Style>
   <Style x:Key="WorkspaceTab" TargetType="RadioButton" BasedOn="{StaticResource NavButton}">
     <Setter Property="Padding" Value="3,0,3,10" />

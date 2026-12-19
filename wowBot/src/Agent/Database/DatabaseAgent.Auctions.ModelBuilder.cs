@@ -50,17 +50,18 @@ public static partial class DatabaseAgentModelBuilder
         bAuctionListing.Property(x => x.TimeLeft).HasMaxLength(32);
         bAuctionListing.HasIndex(x => new { x.SnapshotId, x.ApiAuctionId }).IsUnique();
         bAuctionItem.HasIndex(x => new { x.Region, x.StaticNamespace, x.ApiItemId, x.Locale }).IsUnique();
+        // 查询跨命名空间的物品时先按区域和物品 ID 定位，再按语言取首条。
+        // 原唯一索引的 StaticNamespace 在 ApiItemId 前，遇到条件式命名空间筛选只能扫描整个区域。
+        bAuctionItem.HasIndex(x => new { x.Region, x.ApiItemId, x.Locale, x.StaticNamespace });
         bAuctionRulesetHouse.HasIndex(x => new { x.RulesetId, x.HouseId }).IsUnique();
         bAuctionHouse.HasIndex(x => new { x.Region, x.ApiHouseId }).IsUnique();
         bAuctionRuleset.HasIndex(x => new { x.Region, x.ApiRulesetId }).IsUnique();
         bAuctionItemVariant.HasIndex(x => new { x.Region, x.GameVersion, x.ApiItemId, x.VariantHash }).IsUnique();
-        bAuctionRulesetHouse.HasOne<AuctionRuleset>().WithMany().HasForeignKey(x => x.RulesetId).OnDelete(DeleteBehavior.Restrict);
-        bAuctionRulesetHouse.HasOne<AuctionHouse>().WithMany().HasForeignKey(x => x.HouseId).OnDelete(DeleteBehavior.Restrict);
-        bAuctionSnapshot.HasOne<AuctionCollectionBatch>().WithMany().HasForeignKey(x => x.BatchId).OnDelete(DeleteBehavior.Restrict);
-        bAuctionSnapshot.HasOne<AuctionRulesetHouse>().WithMany().HasForeignKey(x => x.RulesetHouseId).OnDelete(DeleteBehavior.Restrict);
-        bAuctionSnapshot.HasOne<AuctionSnapshot>().WithMany().HasForeignKey(x => x.ReusedSnapshotId).OnDelete(DeleteBehavior.Restrict);
-        bAuctionListing.HasOne<AuctionSnapshot>().WithMany().HasForeignKey(x => x.SnapshotId).OnDelete(DeleteBehavior.Restrict);
-        bAuctionListing.HasOne<AuctionItemVariant>().WithMany().HasForeignKey(x => x.VariantId).OnDelete(DeleteBehavior.Restrict);
+        // ID 字段仅用于业务关联，不配置数据库外键；显式保留原外键约定创建的查询索引。
+        // 其他关联字段已由上方或下方的联合索引覆盖。
+        bAuctionRulesetHouse.HasIndex(x => x.HouseId);
+        bAuctionSnapshot.HasIndex(x => x.BatchId);
+        bAuctionSnapshot.HasIndex(x => x.ReusedSnapshotId);
         bAuctionCollectionBatch.HasIndex(x => new { x.Region, x.StartedAtUtc });
         bAuctionSnapshot.HasIndex(x => new { x.RulesetHouseId, x.SourceType, x.FetchedAtUtc });
         bAuctionListing.HasIndex(x => new { x.VariantId, x.SnapshotId });

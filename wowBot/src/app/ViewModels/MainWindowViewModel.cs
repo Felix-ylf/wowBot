@@ -63,11 +63,6 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
         SetThemeCommand = new DelegateCommand<string>(preferences.SetTheme);
         LoginCommand = new DelegateCommand(async () => await LoginAsync(), () => !IsLoggedIn);
         LogoutCommand = new DelegateCommand(async () => await LogoutAsync(), () => IsLoggedIn);
-        SaveServerApiCommand = new DelegateCommand(() =>
-        {
-            preferences.SaveServerApiBaseUrl(session.Settings.ServerApiBaseUrl);
-            Notifications.Enqueue("服务器 API 地址已保存");
-        });
     }
 
     public BotSession Session { get; }
@@ -88,7 +83,6 @@ public sealed class MainWindowViewModel : BindableBase, IDisposable
     public DelegateCommand<string> SetThemeCommand { get; }
     public DelegateCommand LoginCommand { get; }
     public DelegateCommand LogoutCommand { get; }
-    public DelegateCommand SaveServerApiCommand { get; }
     public string? LoggedInUserName
     {
         get => _loggedInUserName;
