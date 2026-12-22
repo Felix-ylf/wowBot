@@ -1,0 +1,138 @@
+<UserControl x:Class="cn.felix.wowBot.Client.Views.ProductCatalogView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:ui="clr-namespace:cn.felix.wowBot.Client.Presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:prism="http://prismlibrary.com/" xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+ prism:ViewModelLocator.AutoWireViewModel="True">
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<StackPanel>              <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+                <Button Command="{Binding DataContext.OpenToolboxCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource SecondaryButton}" Height="20" Padding="0">
+                  <TextBlock Text="{ui:Loc '工具库'}" FontSize="10" />
+                </Button>
+                <md:PackIcon Kind="ChevronRight" Width="13" Height="13" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Text="{ui:Loc '商品档案'}" Style="{StaticResource FineText}" />
+              </StackPanel>
+              <Grid Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+                    <md:PackIcon Kind="PackageVariant" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="{ui:Loc '商品档案'}" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="{ui:Loc '从拍卖行历史采集中发现商品，查看价格与供给变化。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                  </StackPanel>
+                </StackPanel>
+              </Grid></StackPanel>  <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">      <TabControl.Resources>
+        <Style TargetType="TabItem">
+          <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}" />
+          <Setter Property="FontSize" Value="12" />
+          <Setter Property="Height" Value="40" />
+          <Setter Property="Padding" Value="3,0,3,10" />
+          <Setter Property="Margin" Value="0,0,30,0" />
+          <Setter Property="Cursor" Value="Hand" />
+          <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="TabItem">
+                <Border x:Name="TabBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
+                  <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                  </Trigger>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                  </Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentSurfaceBrush}" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </TabControl.Resources>
+      <TabControl.Template>
+        <ControlTemplate TargetType="TabControl">
+          <Grid KeyboardNavigation.TabNavigation="Local">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,20">
+              <StackPanel IsItemsHost="True" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,4" KeyboardNavigation.TabIndex="1" />
+            </Border>
+            <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" KeyboardNavigation.TabIndex="2" />
+          </Grid>
+        </ControlTemplate>
+      </TabControl.Template>
+<TabItem Header="商品"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><DockPanel Grid.Row="0" Margin="0,0,0,10">
+   
+   <Button Style="{StaticResource SecondaryButton}" MinHeight="40" DockPanel.Dock="Right" Content="查看分析" Command="{Binding ReportCommand}" Margin="8,0"/><Button Style="{StaticResource PrimaryButton}" MinHeight="40" DockPanel.Dock="Right" Content="查询商品" Command="{Binding SearchCommand}" Margin="8,0"/>
+   <TextBox MinHeight="40" Padding="12,8" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="输入商品名称或物品 ID" VerticalContentAlignment="Center"/>
+  </DockPanel>
+  <Grid Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="商品分类" Foreground="{DynamicResource SubTextBrush}" Margin="8,0,0,10"/>
+    <TreeView ItemsSource="{Binding Groups}" SelectedItemChanged="OnCategorySelected" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" Padding="8">
+     <TreeView.ItemContainerStyle>
+     <Style TargetType="TreeViewItem">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+       <Setter.Value><ControlTemplate TargetType="TreeViewItem">
+        <StackPanel>
+         <Border x:Name="CategoryBackground" Background="Transparent" CornerRadius="6" Padding="4,8" Margin="0,1">
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+           <ToggleButton x:Name="Expander" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Focusable="False" Width="18" Height="18" Foreground="{DynamicResource SubTextBrush}">
+            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+             <Border Background="Transparent"><Path x:Name="Arrow" Data="M 0 0 L 4 4 L 0 8" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"/></Border>
+             <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="RenderTransform"><Setter.Value><RotateTransform Angle="90"/></Setter.Value></Setter></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate></ToggleButton.Template>
+           </ToggleButton>
+           <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center"/>
+          </Grid>
+         </Border>
+         <ItemsPresenter x:Name="Children" Margin="18,0,0,0"/>
+        </StackPanel>
+        <ControlTemplate.Triggers>
+         <Trigger Property="HasItems" Value="False"><Setter TargetName="Expander" Property="Visibility" Value="Hidden"/></Trigger>
+         <Trigger Property="IsExpanded" Value="False"><Setter TargetName="Children" Property="Visibility" Value="Collapsed"/></Trigger>
+         <Trigger SourceName="CategoryBackground" Property="IsMouseOver" Value="True"><Setter TargetName="CategoryBackground" Property="Background" Value="{DynamicResource InsetBrush}"/></Trigger>
+         <Trigger Property="IsSelected" Value="True"><Setter TargetName="CategoryBackground" Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate></Setter.Value>
+      </Setter>
+     </Style>
+    </TreeView.ItemContainerStyle>
+     <TreeView.ItemTemplate><HierarchicalDataTemplate ItemsSource="{Binding Children}"><TextBlock Text="{Binding Label}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TreeViewItem}}"/></HierarchicalDataTemplate></TreeView.ItemTemplate>
+    </TreeView>
+   </DockPanel>
+   <DataGrid Grid.Column="2" x:Name="ProductList" ItemsSource="{Binding Products}" SelectedItem="{Binding Selected}" ScrollViewer.ScrollChanged="OnProductsScrolled" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False" EnableRowVirtualization="True" RowHeight="48" ColumnHeaderHeight="40" HeadersVisibility="Column" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" RowBackground="{DynamicResource PanelBrush}" AlternatingRowBackground="{DynamicResource InsetBrush}" BorderBrush="{DynamicResource PanelBorderBrush}">
+    <DataGrid.Columns><DataGridTextColumn Header="商品" Binding="{Binding Name}" Width="*"/><DataGridTextColumn Header="物品 ID" Binding="{Binding ItemId}"/><DataGridTextColumn Header="变体" Binding="{Binding VariantId}"/><DataGridTextColumn Header="地区" Binding="{Binding Region}"/><DataGridTextColumn Header="版本" Binding="{Binding GameVersion}"/><DataGridTextColumn Header="拍卖行" Binding="{Binding House}"/><DataGridTextColumn Header="数据空间" Binding="{Binding Namespace}"/></DataGrid.Columns>
+   </DataGrid>
+  </Grid>
+  <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0"><TextBlock Text="{Binding PageSummary}" VerticalAlignment="Center"/><Button Content="继续加载" Command="{Binding LoadMoreCommand}" Style="{StaticResource SecondaryButton}" Margin="12,0,0,0"/></StackPanel>
+  </Grid></TabItem><TabItem Header="分析"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><StackPanel Grid.Row="0" Margin="0,12,0,8">
+   <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Selected.ItemId, StringFormat=商品 ID：{0}}" VerticalAlignment="Center"/><TextBlock Text="日期：全部历史" Margin="20,0"/><Button Style="{StaticResource SecondaryButton}" MinHeight="40" Content="刷新分析" Command="{Binding ReportCommand}"/></StackPanel>
+   <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+  </StackPanel>
+  <TabControl Grid.Row="1" Background="#181E2B" BorderThickness="0" Padding="20" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"><TabItem Header="价格走势（金 / 件）"><lvc:CartesianChart Background="#181E2B" Series="{Binding Prices}" XAxes="{Binding TimeAxes}" YAxes="{Binding PriceAxes}" LegendPosition="Top" MinHeight="180"/></TabItem><TabItem Header="在售数量"><lvc:CartesianChart Background="#181E2B" Series="{Binding Quantities}" XAxes="{Binding TimeAxes}" YAxes="{Binding QuantityAxes}" MinHeight="180"/></TabItem></TabControl>
+  </Grid></TabItem></TabControl><StackPanel Grid.Row="2" Margin="0,8,0,0"><TextBlock Text="{Binding Status}" TextWrapping="Wrap"/><TextBlock Text="统计口径：每次采集的有效一口价；均价按数量加权。在售数量不是成交量，价格变化不代表实际收益。" TextWrapping="Wrap" Opacity="0.65" Margin="0,4,0,0"/></StackPanel>
+  <Grid Grid.Row="1" Panel.ZIndex="1" Visibility="{Binding Busy, Converter={StaticResource BoolVisibility}}" Cursor="Wait">
+    <Border Background="{DynamicResource PanelBrush}" Opacity="0.82" />
+    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="28,22">
+      <StackPanel>
+        <ProgressBar IsIndeterminate="{Binding Busy}" Width="40" Height="40" HorizontalAlignment="Center" Style="{StaticResource MaterialDesignCircularProgressBar}" Foreground="{DynamicResource AccentBrush}" AutomationProperties.Name="正在加载商品数据" />
+        <TextBlock Text="正在加载…" HorizontalAlignment="Center" Margin="0,14,0,0" Foreground="{DynamicResource TextBrush}" />
+      </StackPanel>
+    </Border>
+  </Grid>
+ </Grid>
+</UserControl>
+
+
+

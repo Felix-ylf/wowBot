@@ -1,0 +1,38 @@
+@Service_HostAddress = http://localhost:25004
+@AccessToken = paste-access-token-here
+@RefreshToken = paste-refresh-token-here
+
+### Sign in
+POST {{Service_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{"code":"admin","password":"replace-me"}
+
+### Refresh: replace BOTH saved tokens with the response
+POST {{Service_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{"refreshToken":"{{RefreshToken}}"}
+
+### Current user
+GET {{Service_HostAddress}}/api/users/me
+Authorization: Bearer {{AccessToken}}
+
+### Admin: list accounts
+GET {{Service_HostAddress}}/api/users
+Authorization: Bearer {{AccessToken}}
+
+### Admin: create account
+POST {{Service_HostAddress}}/api/users
+Authorization: Bearer {{AccessToken}}
+Content-Type: application/json
+
+{"code":"friend01","password":"replace-me","name":"朋友 1"}
+
+### Admin: physically delete account
+DELETE {{Service_HostAddress}}/api/users/2
+Authorization: Bearer {{AccessToken}}
+
+### Sign out all sessions for the current account
+POST {{Service_HostAddress}}/api/auth/logout
+Authorization: Bearer {{AccessToken}}

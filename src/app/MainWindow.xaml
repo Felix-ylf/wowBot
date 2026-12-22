@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="cn.felix.wowBot.Client.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:ui="clr-namespace:cn.felix.wowBot.Client.Presentation" xmlns:views="clr-namespace:cn.felix.wowBot.Client.Views" Title="{ui:Loc 'wowBot — 魔兽世界工具库'}" Width="1360" Height="900" MinWidth="1140" MinHeight="780" WindowStartupLocation="CenterScreen" WindowState="Maximized" WindowStyle="None" ResizeMode="CanResize" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}" TextElement.Foreground="{DynamicResource TextBrush}" FontFamily="Microsoft YaHei UI" FontSize="12" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="30" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
+  </WindowChrome.WindowChrome>
+  <Window.InputBindings>
+    <KeyBinding Key="Escape" Command="{Binding CloseSettingsCommand}" />
+  </Window.InputBindings>
+  <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1">
+    <Grid>
+      <Grid x:Name="ApplicationSurface">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="30" />
+          <RowDefinition Height="86" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Background="{DynamicResource InsetBrush}">
+          <TextBlock Text="{ui:Loc 'wowBot — 魔兽世界工具库'}" Margin="20,0" FontSize="10" Foreground="{DynamicResource FaintBrush}" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button Style="{StaticResource SecondaryButton}" Width="44" Height="28" Padding="0" Click="MinimizeWindow" AutomationProperties.Name="Minimize">
+              <md:PackIcon Kind="WindowMinimize" Width="13" Height="13" />
+            </Button>
+            <Button Style="{StaticResource SecondaryButton}" Width="44" Height="28" Padding="0" Click="ToggleMaximize" AutomationProperties.Name="Maximize">
+              <md:PackIcon Kind="WindowMaximize" Width="13" Height="13" />
+            </Button>
+            <Button Style="{StaticResource SecondaryButton}" Width="44" Height="28" Padding="0" Click="CloseWindow" AutomationProperties.Name="Close">
+              <md:PackIcon Kind="Close" Width="14" Height="14" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Border Grid.Row="1" Background="{DynamicResource HeaderBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Padding="30,0">
+          <Grid>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Border Width="43" Height="43" CornerRadius="12" Background="{DynamicResource AccentSurfaceBrush}" Margin="0,0,13,0">
+                <md:PackIcon Kind="RobotOutline" Width="27" Height="27" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="wowBot" FontSize="23" FontWeight="Bold" />
+                <TextBlock Text="{ui:Loc '你的魔兽世界工具库'}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" Margin="0,4,0,0" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <TextBlock Text="{Binding LoggedInUserName}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource SubTextBrush}" Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}" />
+              <Button Command="{Binding LoginCommand}" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,10,0" Visibility="{Binding IsLoggedOut, Converter={StaticResource BoolVisibility}}" Content="{ui:Loc '登录'}" />
+              <Button Command="{Binding LogoutCommand}" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,10,0" Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolVisibility}}" Content="{ui:Loc '登出'}" />
+              <Border CornerRadius="18" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" Padding="12,7">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="6" Height="6" Margin="0,0,8,0">
+                  <Ellipse.Style>
+                    <Style TargetType="Ellipse">
+                      <Setter Property="Fill" Value="{DynamicResource FaintBrush}" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Session.IsRunning}" Value="True">
+                          <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Ellipse.Style>
+                </Ellipse>
+                <TextBlock Text="{Binding Session.GlobalStatusText}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" />
+              </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Grid Grid.Row="2">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,1,0" Padding="16,25,16,18">
+            <DockPanel LastChildFill="True">
+              <StackPanel DockPanel.Dock="Bottom">
+                <TextBlock Text="{Binding Session.GlobalStatusText}" Style="{StaticResource FineText}" Margin="12,0,8,20" />
+                <Button Style="{StaticResource SecondaryButton}" HorizontalContentAlignment="Left" Command="{Binding OpenDataFolderCommand}">
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="FolderOpenOutline" Style="{StaticResource ButtonIcon}" />
+                    <TextBlock Text="{ui:Loc '数据目录'}" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="SettingsButton" Style="{StaticResource SecondaryButton}" HorizontalContentAlignment="Stretch" Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="{ui:Loc '设定'}">
+                  <Grid>
+                    <StackPanel Orientation="Horizontal">
+                      <md:PackIcon Kind="CogOutline" Style="{StaticResource ButtonIcon}" />
+                      <TextBlock Text="{ui:Loc '设定'}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Preferences.LanguageBadge}" HorizontalAlignment="Right" FontSize="9" Foreground="{DynamicResource FaintBrush}" />
+                  </Grid>
+                </Button>
+                <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,1,0,0" Margin="12,15,12,0" Padding="0,14,0,0">
+                  <Grid>
+                    <TextBlock Text="wowBot" Style="{StaticResource FineText}" />
+                    <TextBlock Text="v1.0.0" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="{ui:Loc '工作空间'}" Style="{StaticResource FineText}" Margin="13,0,0,8" />
+                <RadioButton x:Name="ToolboxNav" GroupName="Workspace" Style="{StaticResource NavButton}" IsChecked="{Binding IsHome, Mode=OneWay}" Command="{Binding OpenToolboxCommand}">
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="ViewDashboardOutline" Style="{StaticResource ButtonIcon}" />
+                    <TextBlock Text="{ui:Loc '工具库'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                  </StackPanel>
+                </RadioButton>
+                <Border Height="1" Background="{DynamicResource PanelBorderBrush}" Margin="10,22,10,20" />
+                <TextBlock Text="{ui:Loc '已添加的工具'}" Style="{StaticResource FineText}" Margin="13,0,0,10" />
+                <ItemsControl ItemsSource="{Binding Tools}">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <RadioButton GroupName="Workspace" Style="{StaticResource NavButton}" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding Command}">
+                      <StackPanel Orientation="Horizontal"><md:PackIcon Kind="{Binding Icon}" Style="{StaticResource ButtonIcon}"/><TextBlock Text="{Binding Name}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="11"/></StackPanel>
+                    </RadioButton>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Grid Grid.Column="1" Margin="34,28,34,18">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Visibility="{Binding IsFishing, Converter={StaticResource BoolVisibility}}">
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+                <Button Command="{Binding OpenToolboxCommand}" Style="{StaticResource SecondaryButton}" Height="20" Padding="0">
+                  <TextBlock Text="{ui:Loc '工具库'}" FontSize="10" />
+                </Button>
+                <md:PackIcon Kind="ChevronRight" Width="13" Height="13" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Text="{ui:Loc '无人值守钓鱼'}" Style="{StaticResource FineText}" />
+              </StackPanel>
+              <Grid Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+                    <md:PackIcon Kind="Fish" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="{ui:Loc '无人值守钓鱼'}" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="{ui:Loc '听声识别咬钩，自动收杆并继续下一竿。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{Binding Session.ToolStatusText}" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" FontSize="10" />
+              </Grid>
+              <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,20">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{ui:Loc '切换页面不会中断当前任务'}" Style="{StaticResource FineText}" HorizontalAlignment="Right" />
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <RadioButton Style="{StaticResource WorkspaceTab}" GroupName="FishingTabs" IsChecked="{Binding IsRunPage, Mode=OneWay}" Command="{Binding OpenFishingCommand}" Margin="0,0,30,0">
+                      <StackPanel Orientation="Horizontal">
+                        <md:PackIcon Kind="ViewDashboardOutline" Style="{StaticResource ButtonIcon}" />
+                        <TextBlock Text="{ui:Loc '运行控制'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                      </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource WorkspaceTab}" GroupName="FishingTabs" IsChecked="{Binding IsAudioPage, Mode=OneWay}" Command="{Binding OpenAudioCommand}">
+                      <StackPanel Orientation="Horizontal">
+                        <md:PackIcon Kind="Waveform" Style="{StaticResource ButtonIcon}" />
+                        <TextBlock Text="{ui:Loc '音频校准'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                      </StackPanel>
+                    </RadioButton>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </StackPanel>
+            <ContentControl x:Name="MainContent" Grid.Row="1" prism:RegionManager.RegionName="MainContentRegion" Visibility="{Binding IsSettingsClosed, Converter={StaticResource BoolVisibility}}" />
+            <views:SettingsView x:Name="PreferencesPage" Grid.Row="0" Grid.RowSpan="2" Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolVisibility}}" />
+          </Grid>
+        </Grid>
+      </Grid>
+      <md:Snackbar x:Name="FeedbackSnackbar" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Panel.ZIndex="30" MessageQueue="{Binding Notifications}" />
+    </Grid>
+  </Border>
+</Window>

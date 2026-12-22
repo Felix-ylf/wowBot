@@ -1,0 +1,17 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/00项目/">
+    <File Path="src/Directory.Build.props" />
+  </Folder>
+  <Project Path="src/Agent/Agent.csproj" Id="51b2c564-ae51-416e-a9b6-fca0a12dff5d" />
+  <Project Path="src/app/wowBot.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="src/DBMigrations/DBMigrations.csproj" />
+  <Project Path="src/Entity/Entity.csproj" Id="e8281c3b-df20-472c-aa55-7a26fd39aea7" />
+  <Project Path="src/Helper/Helper.csproj" Id="aefb1256-927b-406c-b5be-c227cbf96282" />
+  <Project Path="src/Model/Model.csproj" Id="8718c879-7c7a-4b8c-9b27-dd5c3d95c404" />
+  <Project Path="src/Service/Service.csproj" Id="239f3fee-fa30-4f7d-b600-7428c35d8ad9" />
+</Solution>

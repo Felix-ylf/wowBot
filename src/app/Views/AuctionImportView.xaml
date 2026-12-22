@@ -1,0 +1,45 @@
+<UserControl x:Class="cn.felix.wowBot.Client.Views.AuctionImportView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+ xmlns:models="clr-namespace:cn.felix.wowBot.Client.Models">
+ <UserControl.Resources>
+  <models:AuctionPriceConverter x:Key="AuctionPriceConverter"/>
+ </UserControl.Resources>
+ <Grid Margin="0,12,0,0">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <Border Style="{StaticResource Panel}" Padding="18">
+   <StackPanel>
+    <TextBlock Text="插件数据导入" Style="{StaticResource SectionTitle}"/>
+    <TextBlock Text="游戏中完成全量扫描并 /reload 后，读取账号 SavedVariables 目录中的 AuctionatorDT.lua。" Style="{StaticResource FineText}" Margin="0,7,0,12" TextWrapping="Wrap"/>
+    <Grid IsEnabled="{Binding CanEdit}">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBox Text="{Binding DirectoryPath, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="读取目录" VerticalAlignment="Center" Margin="0,0,12,0"/>
+     <Button Grid.Column="1" Command="{Binding BrowseCommand}" Style="{StaticResource SecondaryButton}" Content="选择目录" Margin="0,0,8,0"/>
+     <Button Grid.Column="2" Command="{Binding RefreshFilesCommand}" Style="{StaticResource SecondaryButton}" Content="保存并刷新"/>
+    </Grid>
+    <TextBox Text="{Binding RealmIfMissing, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="服务器名称补充（仅在文件缺失时使用）" IsEnabled="{Binding CanEdit}" Margin="0,14,0,0" MaxLength="128"/>
+    <Grid Margin="0,14,0,0" IsEnabled="{Binding CanEdit}">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" md:HintAssist.Hint="导出文件" Margin="0,0,12,0" MinHeight="38"/>
+     <Button Grid.Column="1" Command="{Binding ReadCommand}" Style="{StaticResource SecondaryButton}" Content="读取并解析" Margin="0,0,8,0"/>
+     <Button Grid.Column="2" Command="{Binding SubmitCommand}" Style="{StaticResource PrimaryButton}" Content="提交入库"/>
+    </Grid>
+   </StackPanel>
+  </Border>
+  <StackPanel Grid.Row="1" Margin="2,12">
+   <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Style="{StaticResource CaptionText}"/>
+   <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Style="{StaticResource FineText}" Margin="0,5,0,0"/>
+   <ProgressBar IsIndeterminate="{Binding IsBusy}" Height="3" Margin="0,8,0,0"/>
+  </StackPanel>
+  <DataGrid Grid.Row="2" ItemsSource="{Binding Preview}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="40"
+   Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" RowBackground="{DynamicResource PanelBrush}" AlternatingRowBackground="{DynamicResource InsetBrush}">
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="物品 ID" Binding="{Binding ItemId}" Width="90"/>
+    <DataGridTextColumn Header="物品" Binding="{Binding Name, TargetNullValue=未知物品}" Width="*" MinWidth="150"/>
+    <DataGridTextColumn Header="数量" Binding="{Binding Quantity}" Width="80"/>
+    <DataGridTextColumn Header="价格" Binding="{Binding AnalysisUnitPrice, Converter={StaticResource AuctionPriceConverter}}" Width="220"/>
+   </DataGrid.Columns>
+  </DataGrid>
+ </Grid>
+</UserControl>

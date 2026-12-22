@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>wowBotService</AssemblyName>
+		<RootNamespace>cn.felix.wowBot.Service</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
+		<PackageReference Include="Microsoft.Extensions.AI" Version="10.0.0" />
+        <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.3.0" />
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+		<PackageReference Include="Oracle.EntityFrameworkCore" Version="10.23.26301" />
+		<PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.9" />
+		<PackageReference Include="StackExchange.Redis" Version="3.4.0" />
+		<PackageReference Include="Serilog" Version="4.4.0" />
+		<PackageReference Include="Serilog.Extensions.Logging" Version="10.0.0" />
+		<PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<Reference Include="Agent">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Agent.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+		<Reference Include="Model">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Model.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+		<Reference Include="Entity">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Entity.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+		<Reference Include="Helper">
+			<HintPath>$(SharedDll)\$(Configuration)\$(TargetFramework)\Helper.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+</Project>

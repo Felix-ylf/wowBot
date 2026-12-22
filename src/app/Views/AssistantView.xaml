@@ -1,0 +1,132 @@
+<UserControl x:Class="cn.felix.wowBot.Client.Views.AssistantView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:ui="clr-namespace:cn.felix.wowBot.Client.Presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:prism="http://prismlibrary.com/" xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+ prism:ViewModelLocator.AutoWireViewModel="True">
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel>
+   <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+    <Button Command="{Binding DataContext.OpenToolboxCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource SecondaryButton}" Height="20" Padding="0"><TextBlock Text="{ui:Loc '工具库'}" FontSize="10"/></Button>
+    <md:PackIcon Kind="ChevronRight" Width="13" Height="13" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="8,0"/>
+    <TextBlock Text="{ui:Loc 'AI 助手'}" Style="{StaticResource FineText}"/>
+   </StackPanel>
+  <DockPanel Margin="0,0,0,18">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <Button Content="检查连接" Command="{Binding CheckCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+    <Button Content="新对话" Command="{Binding ClearCommand}" Style="{StaticResource SecondaryButton}"/>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal">
+    <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+     <md:PackIcon Kind="RobotOutline" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+    </Border>
+    <StackPanel>
+     <TextBlock Text="{ui:Loc 'AI 助手'}" FontSize="24" FontWeight="SemiBold"/>
+     <TextBlock Text="日常问答、创作与分析，也可查询拍卖行数据" Style="{StaticResource CaptionText}" Margin="0,5,0,0"/>
+    </StackPanel>
+   </StackPanel>
+  </DockPanel>
+  </StackPanel>
+  <Grid Grid.Row="1">
+   <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+    <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Messages.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+    <TextBlock Text="今天想了解什么？" FontSize="28" FontWeight="SemiBold" TextAlignment="Center"/>
+
+   </StackPanel>
+   <ScrollViewer x:Name="ConversationScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                 ScrollChanged="ConversationScroll_ScrollChanged">
+    <StackPanel MaxWidth="960" HorizontalAlignment="Stretch">    <ItemsControl ItemsSource="{Binding Messages}"><ItemsControl.ItemTemplate><DataTemplate>
+     <Grid Margin="0,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="4*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Padding="16" BorderThickness="0" BorderBrush="{DynamicResource PanelBorderBrush}" CornerRadius="12" Grid.ColumnSpan="2">
+       <Border.Style><Style TargetType="Border">
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Style.Triggers><DataTrigger Binding="{Binding Role}" Value="user">
+         <Setter Property="Grid.Column" Value="1"/>
+         <Setter Property="HorizontalAlignment" Value="Right"/>
+         <Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/>
+        </DataTrigger></Style.Triggers>
+       </Style></Border.Style>
+       <StackPanel>
+        <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}">
+         <TextBlock.Style><Style TargetType="TextBlock">
+          <Setter Property="Text" Value="AI 助手"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Role}" Value="user">
+           <Setter Property="Text" Value="{Binding DataContext.LoggedInUserName, RelativeSource={RelativeSource AncestorType=Window}, TargetNullValue=我, FallbackValue=我}"/>
+           <Setter Property="HorizontalAlignment" Value="Right"/>
+          </DataTrigger></Style.Triggers>
+         </Style></TextBlock.Style>
+        </TextBlock>
+        <TextBlock ui:AssistantMarkdown.Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" LineHeight="24" Margin="0,8,0,0">
+         <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Audio}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+        </TextBlock>
+        <Button Content="▶ 播放语音" Margin="0,8,0,0" ToolTip="播放我发送的原始录音" AutomationProperties.Name="播放我发送的语音"
+                Command="{Binding DataContext.PlayAudioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+         <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}"><Style.Triggers><DataTrigger Binding="{Binding Audio}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+        </Button>
+       </StackPanel>
+      </Border>
+     </Grid>
+    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    <ItemsControl ItemsSource="{Binding Charts}"><ItemsControl.ItemTemplate><DataTemplate>
+     <StackPanel Margin="0,16"><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/><lvc:CartesianChart Height="320" Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"/></StackPanel>
+    </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    <Expander Header="查询详情" IsExpanded="False" Margin="16,8"
+              Foreground="{DynamicResource TextBrush}">
+     <Expander.Style><Style TargetType="Expander"><Style.Triggers><DataTrigger Binding="{Binding Sources.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Expander.Style>
+     <ItemsControl ItemsSource="{Binding Sources}">
+      <ItemsControl.ItemTemplate><DataTemplate>
+       <TextBlock Text="{Binding}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"
+                  Foreground="{DynamicResource SubTextBrush}" Margin="0,8"/>
+      </DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+    </Expander>
+   </StackPanel>
+  </ScrollViewer></Grid>
+  <Border Grid.Row="2" MaxWidth="960" HorizontalAlignment="Stretch" Background="{DynamicResource InsetBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="20" Padding="16" Margin="0,16,0,0"><StackPanel><TextBlock Text="{Binding Status}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="4,0,4,10" AutomationProperties.LiveSetting="Polite"/>
+   <TextBox Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" PreviewKeyDown="Input_PreviewKeyDown" Padding="8" MinHeight="64" MaxHeight="160" FontSize="14" Background="Transparent" BorderThickness="0" MaxLength="4000" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="助手问题"/>
+   <WrapPanel Margin="0,8,0,0">
+    <Button Width="40" Height="40" Padding="0" Margin="0,0,8,8">
+     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+      <Setter Property="Command" Value="{Binding SendCommand}"/><Setter Property="ToolTip" Value="发送"/>
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding HasInput}" Value="True"><Setter Property="Command" Value="{Binding SendCommand}"/><Setter Property="ToolTip" Value="发送"/></DataTrigger>
+       <DataTrigger Binding="{Binding Busy}" Value="True"><Setter Property="Command" Value="{Binding CancelCommand}"/><Setter Property="ToolTip" Value="停止生成"/></DataTrigger>
+      </Style.Triggers>
+     </Style></Button.Style>
+     <md:PackIcon Width="22" Height="22"><md:PackIcon.Style><Style TargetType="md:PackIcon"><Setter Property="Kind" Value="ArrowUp"/><Style.Triggers>
+      <DataTrigger Binding="{Binding HasInput}" Value="True"><Setter Property="Kind" Value="ArrowUp"/></DataTrigger>
+      <DataTrigger Binding="{Binding Busy}" Value="True"><Setter Property="Kind" Value="Stop"/></DataTrigger>
+     </Style.Triggers></Style></md:PackIcon.Style></md:PackIcon>
+    </Button><Button Style="{StaticResource SecondaryButton}" Width="40" Height="40" Padding="0" Margin="0,0,8,8" ToolTip="按住说话，松开发送语音" AutomationProperties.Name="按住说话，松开发送语音" PreviewMouseLeftButtonDown="Voice_Down" PreviewMouseLeftButtonUp="Voice_Up" LostMouseCapture="Voice_LostCapture"><md:PackIcon Kind="Microphone" Width="22" Height="22"/></Button><Button Style="{StaticResource SecondaryButton}" Width="40" Height="40" Padding="0" ToolTip="朗读回答" AutomationProperties.Name="朗读回答" Command="{Binding SpeakCommand}" Margin="0,0,8,8"><md:PackIcon Kind="VolumeHigh" Width="22" Height="22"/></Button><Button Style="{StaticResource SecondaryButton}" Width="40" Height="40" Padding="0" ToolTip="停止语音" AutomationProperties.Name="停止语音" Command="{Binding StopVoiceCommand}" Margin="0,0,8,8"><md:PackIcon Kind="VolumeOff" Width="22" Height="22"/></Button>
+    <ToggleButton IsChecked="{Binding AutoSpeak, Mode=TwoWay}" Width="40" Height="40" Margin="0,0,8,8" AutomationProperties.Name="自动播报" Cursor="Hand">
+     <ToggleButton.Style><Style TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="ToolTip" Value="自动播报：已关闭，点击开启"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+       <Border x:Name="Surface" CornerRadius="20" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+      <Style.Triggers><Trigger Property="IsChecked" Value="True">
+       <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}"/><Setter Property="ToolTip" Value="自动播报：已开启，点击关闭"/>
+      </Trigger></Style.Triggers>
+     </Style></ToggleButton.Style>
+     <md:PackIcon Kind="Autorenew" Width="22" Height="22"/>
+    </ToggleButton>
+   </WrapPanel>
+  </StackPanel>
+ </Border></Grid>
+</UserControl>
+
+
+
+
+
+
+
+

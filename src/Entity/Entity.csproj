@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<BaseOutputPath>$(SharedDll)</BaseOutputPath>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>Entity</AssemblyName>
+		<RootNamespace>cn.felix.wowBot.Entity</RootNamespace>
+	</PropertyGroup>
+</Project>

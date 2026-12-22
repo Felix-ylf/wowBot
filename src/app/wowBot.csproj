@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<LangVersion>latest</LangVersion>
+		<AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+		<PlatformTarget>x64</PlatformTarget>
+		<Platforms>x64</Platforms>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+		<AssemblyName>wowBot</AssemblyName>
+		<RootNamespace>cn.felix.wowBot.Client</RootNamespace>
+	</PropertyGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="Configuration\fishing-parameters.json" WithCulture="false" LogicalName="WowBot.Configuration.fishing-parameters.json" />
+		<EmbeddedResource Include="Configuration\autoFishing-bite-sample.wav" WithCulture="false" LogicalName="WowBot.Configuration.autoFishing-bite-sample.wav" />
+		<EmbeddedResource Include="Presentation\Strings.en.json" WithCulture="false" LogicalName="WowBot.Presentation.Strings.en.json" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.5" />
+		<PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
+		<PackageReference Include="NAudio" Version="2.2.1" />
+		<PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
+		<PackageReference Include="Serilog" Version="4.4.0" />
+		<PackageReference Include="Serilog.Extensions.Logging" Version="10.0.0" />
+		<PackageReference Include="Serilog.Enrichers.Process" Version="3.0.0" />
+		<PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+		<PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
+		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+		<PackageReference Include="System.Speech" Version="10.0.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<Reference Include="Model">
+			<HintPath>$(SharedDll)\$(Configuration)\net10.0\Model.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+		<Reference Include="Helper">
+			<HintPath>$(SharedDll)\$(Configuration)\net10.0\Helper.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+</Project>
