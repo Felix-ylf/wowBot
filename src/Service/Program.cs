@@ -28,6 +28,10 @@ public class Program
         if (audioOptions.Enabled && audioOptions.Protocol != "OpenAIChatCompletions")
             throw new InvalidOperationException("Assistant:AudioInput:Protocol 目前支持 OpenAIChatCompletions；其他协议需注册对应 IChatClient 适配器。");
         builder.Services.AddSingleton(audioOptions);
+        var searchOptions = builder.Configuration.GetSection("Assistant:WebSearch").Get<Assistant.AssistantSearchOptions>() ?? new();
+        builder.Services.AddSingleton(searchOptions);
+        builder.Services.AddHttpClient("assistant-search");
+        builder.Services.AddScoped<Assistant.WebSearchTool>();
         if (builder.Configuration.GetValue<bool>("Assistant:Enabled"))
         {
             var endpoint = builder.Configuration["Assistant:Endpoint"];
